@@ -42,13 +42,14 @@ import { notificationService } from './services/notifications';
 import { syncService } from './services/sync';
 import { getDeterministicChatTimestamps } from './utils/chatTimestamps';
 import { gamificationService } from './utils/gamificationService';
+import { followService } from './utils/followService';
 
 import { HomeScreen } from './components/HomeScreen';
 import { CommunitiesScreen } from './components/CommunitiesScreen';
 import { ServersScreen } from './components/ServersScreen';
 import { ChatView } from './components/ChatView';
 import { ServerView } from './components/ServerView';
-import { ProfileScreen } from './components/ProfileScreen';
+import { ProfileScreen, resetSessionProfileStore } from './components/ProfileScreen';
 import { SocialFeedScreen } from './components/SocialFeedScreen';
 import { TripleScreenPreview } from './components/TripleScreenPreview';
 import { PrototypeFlowBoard } from './components/PrototypeFlowBoard';
@@ -64,6 +65,7 @@ type NavTab = 'home' | 'communities' | 'servers' | 'feed' | 'profile';
 type ViewMode = 'interactive' | 'triple-mockup' | 'prototype-flow';
 
 export function App() {
+  const [sessionResetKey, setSessionResetKey] = useState<number>(0);
   const [activeTab, setActiveTab] = useState<NavTab>('home');
   const [visitedTabs, setVisitedTabs] = useState<Set<NavTab>>(() => new Set<NavTab>(['home']));
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -184,6 +186,64 @@ export function App() {
 
   const handleToggleDarkMode = () => {
     setDarkMode((prev) => !prev);
+  };
+
+  const handleSignOut = () => {
+    try {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i);
+        if (key && key.startsWith('cronium_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+    } catch {
+      // ignore restricted storage environments
+    }
+
+    // Reset in-memory session stores without triggering a full browser refresh
+    gamificationService.resetToOriginalState();
+    followService.reset();
+    resetSessionProfileStore();
+
+    // Reset all app navigation, overlays, and session data back to initial first-open Home state
+    tabScrollPositionsRef.current = {
+      home: 0,
+      servers: 0,
+      feed: 0,
+      profile: 0,
+    };
+    subviewScrollPositionsRef.current = {};
+
+    setActiveChatId(null);
+    setActiveCommunityId(null);
+    setIsLocked(false);
+    setShowDeviceSyncModal(false);
+    setShowNotificationsModal(false);
+    setFeedClickCounter(0);
+    setNotifications([]);
+    setDarkMode(false);
+    setIsOfflineMode(false);
+    setCommunities(
+      ensureUniqueServers(
+        getAllCandidateServers(
+          INITIAL_COMMUNITIES,
+          ['Machine Learning', 'Space'],
+          ['Photography', 'Chess'],
+          ['Build an AI Startup', 'Find Hackathon Team']
+        )
+      )
+    );
+    setDirectChats([]);
+    setConnectedUserIds([]);
+    setHasPrompted(false);
+    setUserPrompts({ interests: [], hobbies: [], goals: [] });
+    setUserPlan('free');
+    setServerInitialCollapsed(true);
+    setVisitedTabs(new Set<NavTab>(['home']));
+    setActiveTab('home');
+    setSessionResetKey((prev) => prev + 1);
   };
 
   const handleShareApp = async () => {
@@ -771,7 +831,7 @@ export function App() {
   return (
     <div className="h-full min-h-0 bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200 overflow-hidden">
       {/* Interactive Push Notification Toast */}
-      <NotificationToast onSelectChat={handleOpenChat} />
+      <NotificationToast key={`toast-${sessionResetKey}`} onSelectChat={handleOpenChat} />
 
       {/* Top Application Utility Bar */}
       <header className="bg-white/98 dark:bg-slate-900/98 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-xs shrink-0">
@@ -953,6 +1013,7 @@ export function App() {
                       className={activeTab === 'home' ? 'h-full w-full flex flex-col' : 'hidden'}
                     >
                       <HomeScreen
+                        key={`home-${sessionResetKey}`}
                         communities={communities}
                         onToggleJoin={handleToggleJoin}
                         onOpenCommunity={handleOpenCommunity}
@@ -1116,6 +1177,7 @@ export function App() {
                           darkMode={darkMode}
                           onToggleDarkMode={handleToggleDarkMode}
                           onLockApp={() => setIsLocked(true)}
+                          onSignOut={handleSignOut}
                           onOpenDeviceSync={() => setShowDeviceSyncModal(true)}
                           isOfflineMode={isOfflineMode}
                           onToggleOfflineMode={() => setIsOfflineMode(!isOfflineMode)}

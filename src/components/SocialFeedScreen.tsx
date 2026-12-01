@@ -47,6 +47,7 @@ import { MediaViewerModal } from './MediaViewerModal';
 import { CreatePostModal, CreatePostMode } from './CreatePostModal';
 import { PostCommentsModal } from './PostCommentsModal';
 import { UserProfileModal } from './UserProfileModal';
+import { SharePostModal } from './SharePostModal';
 import { PremiumUnlockModal } from './PremiumUnlockModal';
 import { GamificationDashboard } from './GamificationDashboard';
 import { MemberProfileDetail, getMemberProfile } from '../data/mockMemberProfiles';
@@ -59,6 +60,8 @@ import {
   toggleCommentReactionInPost,
   toggleReplyReactionInPost,
   addCommentOrReplyInPost,
+  deleteCommentInPost,
+  deleteReplyInPost,
 } from '../utils/commentsManager';
 import { gamificationService } from '../utils/gamificationService';
 import { HashtagPageView } from './HashtagPageView';
@@ -200,8 +203,42 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
     return () => window.removeEventListener('cronium:mission-action', handler);
   }, []);
 
+  const normalizeInitialReactionsBelowComments = (post: Post): Post => {
+    const displayCommentsCount = post.totalCommentsCount || 100 + (post.comments?.length || 0);
+    const reactionsCopy = { ...post.reactions };
+    const rawSum = Object.values(reactionsCopy).reduce((a, b) => a + (b || 0), 0);
+    if (rawSum >= displayCommentsCount) {
+      const targetTotal = Math.max(1, displayCommentsCount - 15);
+      const keys = Object.keys(reactionsCopy) as PostReactionType[];
+      let assigned = 0;
+      keys.forEach((key, idx) => {
+        if (idx === keys.length - 1) {
+          reactionsCopy[key] = Math.max(0, targetTotal - assigned);
+        } else {
+          const scaled = Math.max(0, Math.floor(((reactionsCopy[key] || 0) / rawSum) * targetTotal));
+          reactionsCopy[key] = scaled;
+          assigned += scaled;
+        }
+      });
+      // Guarantee active userReaction bucket has at least 1 so untoggling cleanly decrements it
+      if (post.userReaction && (reactionsCopy[post.userReaction] || 0) < 1) {
+        const donorKey = keys.find((k) => k !== post.userReaction && (reactionsCopy[k] || 0) > 1);
+        if (donorKey) {
+          reactionsCopy[donorKey] = Math.max(0, (reactionsCopy[donorKey] ?? 0) - 1);
+        }
+        reactionsCopy[post.userReaction] = 1;
+      }
+    }
+    return {
+      ...post,
+      reactions: reactionsCopy,
+    };
+  };
+
   const sanitizePostAvatars = (post: Post): Post => {
-    const sanitized = sanitizePostReactionsAndComments(post);
+    const sanitized = normalizeInitialReactionsBelowComments(
+      sanitizePostReactionsAndComments(post)
+    );
     return {
       ...sanitized,
       authorAvatar: resolveGenderMatchedAvatar(sanitized.authorName, sanitized.authorAvatar),
@@ -301,11 +338,13 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
           ? availableUnseen[freshPostIndex % availableUnseen.length]
           : COMPREHENSIVE_FRESH_POSTS[freshPostIndex % COMPREHENSIVE_FRESH_POSTS.length];
 
-      const newPostItem: Post = sanitizePostReactionsAndComments({
-        ...postTemplate,
-        id: `fresh_post_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-        timestamp: 'Just now',
-      });
+      const newPostItem: Post = normalizeInitialReactionsBelowComments(
+        sanitizePostReactionsAndComments({
+          ...postTemplate,
+          id: `fresh_post_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          timestamp: 'Just now',
+        })
+      );
       setFreshPostIndex((idx) => idx + 1);
       setPosts((prev) => [newPostItem, ...prev]);
       showToast(`✨ New post from ${postTemplate.authorName}!`);
@@ -368,27 +407,29 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
         const newReactions = { ...post.reactions };
 
         if (currentReaction === reactionType) {
-          // Untoggle
-          newReactions[reactionType] = Math.max(0, (newReactions[reactionType] || 1) - 1);
+          // Untoggle: strictly drop count by 1
+          if ((newReactions[reactionType] ?? 0) > 0) {
+            newReactions[reactionType] = (newReactions[reactionType] ?? 0) - 1;
+          } else {
+            const fallbackKey = (Object.keys(newReactions) as PostReactionType[]).find(
+              (k) => (newReactions[k] ?? 0) > 0
+            );
+            if (fallbackKey) {
+              newReactions[fallbackKey] = (newReactions[fallbackKey] ?? 0) - 1;
+            }
+          }
           return {
             ...post,
             userReaction: null,
             reactions: newReactions,
           };
         } else {
-          // Decrement previous if existed
-          if (currentReaction) {
-            newReactions[currentReaction] = Math.max(0, (newReactions[currentReaction] || 1) - 1);
+          // Decrement previous if switching emojis
+          if (currentReaction && (newReactions[currentReaction] ?? 0) > 0) {
+            newReactions[currentReaction] = (newReactions[currentReaction] ?? 0) - 1;
           }
-          // Increment new
-          newReactions[reactionType] = (newReactions[reactionType] || 0) + 1;
-
-          // Safeguard: Ensure total reactions strictly never surpasses comments
-          const commentsTotal = post.totalCommentsCount || 100;
-          const sumReactions = Object.values(newReactions).reduce((a, b) => a + b, 0);
-          if (sumReactions >= commentsTotal) {
-            newReactions[reactionType] = Math.max(1, newReactions[reactionType] - (sumReactions - commentsTotal + 2));
-          }
+          // Increment new emoji by 1
+          newReactions[reactionType] = (newReactions[reactionType] ?? 0) + 1;
 
           return {
             ...post,
@@ -414,6 +455,8 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
   ) => {
     if (!text.trim()) return;
 
+    let createdTopCommentId: string | null = null;
+
     setPosts((prev) => {
       const updated = prev.map((post) => {
         if (post.id !== postId) return post;
@@ -429,6 +472,9 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
           replyToCommentId,
           replyToAuthorName
         );
+        if (!replyToCommentId && nextPost.comments.length > 0) {
+          createdTopCommentId = nextPost.comments[0].id;
+        }
         setCommentsModalPost((curr) => (curr?.id === postId ? nextPost : curr));
         return nextPost;
       });
@@ -471,9 +517,12 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
     const chosen = peerReplies[Math.floor(Math.random() * peerReplies.length)];
 
     setTimeout(() => {
+      const targetCommentId = replyToCommentId || createdTopCommentId;
+      if (!targetCommentId) return;
+
       const newSimReply: PostCommentReply = {
         id: `reply_${Date.now()}_sim`,
-        commentId: replyToCommentId || 'comm_top',
+        commentId: targetCommentId,
         authorId: `user_${chosen.name.toLowerCase().replace(/\s+/g, '_')}`,
         authorName: chosen.name,
         authorAvatar: chosen.avatar,
@@ -487,27 +536,19 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
         replyToAuthorName: CURRENT_USER.name,
       };
 
+      let replyAttached = false;
       setPosts((prev) => {
         const updated = prev.map((p) => {
           if (p.id !== postId) return p;
-          let updatedComments = p.comments;
-          if (replyToCommentId) {
-            updatedComments = p.comments.map((c) => {
-              if (c.id !== replyToCommentId) return c;
-              return {
-                ...c,
-                replies: [...(c.replies || []), newSimReply],
-              };
-            });
-          } else if (p.comments.length > 0) {
-            updatedComments = [
-              {
-                ...p.comments[0],
-                replies: [...(p.comments[0].replies || []), newSimReply],
-              },
-              ...p.comments.slice(1),
-            ];
-          }
+          if (!p.comments.some((c) => c.id === targetCommentId)) return p;
+          replyAttached = true;
+          const updatedComments = p.comments.map((c) => {
+            if (c.id !== targetCommentId) return c;
+            return {
+              ...c,
+              replies: [...(c.replies || []), newSimReply],
+            };
+          });
           const postWithReply = {
             ...p,
             comments: updatedComments,
@@ -520,13 +561,39 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
         return updated;
       });
 
-      notificationService.notify({
-        title: `${chosen.name} commented on your discussion`,
-        body: `"${chosen.text}"`,
-        avatar: chosen.avatar,
-        type: 'comment',
-      });
+      if (replyAttached) {
+        notificationService.notify({
+          title: `${chosen.name} commented on your discussion`,
+          body: `"${chosen.text}"`,
+          avatar: chosen.avatar,
+          type: 'comment',
+        });
+      }
     }, 3600);
+  };
+
+  const handleDeleteComment = (postId: string, commentId: string) => {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const updatedPost = deleteCommentInPost(post, commentId);
+        setCommentsModalPost((curr) => (curr?.id === postId ? updatedPost : curr));
+        return updatedPost;
+      })
+    );
+    showToast('Comment deleted');
+  };
+
+  const handleDeleteReply = (postId: string, commentId: string, replyId: string) => {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const updatedPost = deleteReplyInPost(post, commentId, replyId);
+        setCommentsModalPost((curr) => (curr?.id === postId ? updatedPost : curr));
+        return updatedPost;
+      })
+    );
+    showToast('Reply deleted');
   };
 
   const handleToggleCommentLike = (postId: string, commentId: string) => {
@@ -729,8 +796,10 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
     }, 4000);
   };
 
-  const handleExecuteRepost = () => {
-    if (!shareModalPost) return;
+  const handleExecuteRepost = (targetPost?: Post, customThoughts?: string) => {
+    const postToShare = targetPost || shareModalPost;
+    if (!postToShare) return;
+    const commentary = (customThoughts !== undefined ? customThoughts : repostThoughts).trim();
 
     const repostItem: Post = {
       id: `post_repost_${Date.now()}`,
@@ -738,18 +807,18 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
       authorName: CURRENT_USER.name,
       authorAvatar: CURRENT_USER.avatar,
       authorHeadline: CURRENT_USER.customStatus || 'Head of AI Product & Systems Architecture',
-      communityId: shareModalPost.communityId,
-      communityName: shareModalPost.communityName,
-      communityColor: shareModalPost.communityColor,
+      communityId: postToShare.communityId,
+      communityName: postToShare.communityName,
+      communityColor: postToShare.communityColor,
       timestamp: 'Just now',
-      content: repostThoughts.trim()
-        ? `${repostThoughts.trim()}\n\n---\nReposting @${shareModalPost.authorName}:\n${shareModalPost.content}`
-        : `Reposting from @${shareModalPost.authorName}:\n\n${shareModalPost.content}`,
-      tags: shareModalPost.tags,
-      mediaType: shareModalPost.mediaType,
-      mediaUrl: shareModalPost.mediaUrl,
-      mediaThumbnail: shareModalPost.mediaThumbnail,
-      videoDuration: shareModalPost.videoDuration,
+      content: commentary
+        ? `${commentary}\n\n---\nReposting @${postToShare.authorName}:\n${postToShare.content}`
+        : `Reposting from @${postToShare.authorName}:\n\n${postToShare.content}`,
+      tags: postToShare.tags,
+      mediaType: postToShare.mediaType,
+      mediaUrl: postToShare.mediaUrl,
+      mediaThumbnail: postToShare.mediaThumbnail,
+      videoDuration: postToShare.videoDuration,
       reactions: {
         like: 1,
         insightful: 0,
@@ -764,16 +833,16 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
       sharesCount: 0,
       hasShared: false,
       repostOf: {
-        authorName: shareModalPost.authorName,
-        authorHeadline: shareModalPost.authorHeadline,
-        content: shareModalPost.content,
+        authorName: postToShare.authorName,
+        authorHeadline: postToShare.authorHeadline,
+        content: postToShare.content,
       },
     };
 
     setPosts((prev) => [
       repostItem,
       ...prev.map((p) =>
-        p.id === shareModalPost.id ? { ...p, sharesCount: (p.sharesCount || 0) + 1, hasShared: true } : p
+        p.id === postToShare.id ? { ...p, sharesCount: (p.sharesCount || 0) + 1, hasShared: true } : p
       ),
     ]);
 
@@ -1064,18 +1133,18 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                 {/* Playful sparkle accent ticks top-right */}
                 <path
                   d="M73 16L76.5 8.5"
-                  stroke="#A89DFC"
+                  stroke="#818CF8"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                 />
                 <path
                   d="M80 22L86.5 18.5"
-                  stroke="#A89DFC"
+                  stroke="#818CF8"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                 />
 
-                {/* Tilted lavender checklist card */}
+                {/* Tilted indigo checklist card */}
                 <g transform="rotate(-7 46 48)">
                   <rect
                     x="18"
@@ -1083,14 +1152,14 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="52"
                     height="62"
                     rx="11"
-                    className="fill-[#F3F0FF] dark:fill-indigo-950/80 stroke-[#D1C8FF] dark:stroke-indigo-700/80"
+                    className="fill-[#EEF2FF] dark:fill-indigo-950/80 stroke-[#C7D2FE] dark:stroke-indigo-700/80"
                     strokeWidth="2.4"
                   />
 
                   {/* Row 1 */}
                   <path
                     d="M27 32L30 35L35 28.5"
-                    stroke="#5B35F8"
+                    stroke="#4F46E5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1101,13 +1170,13 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="22"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#C8C0FA] dark:fill-indigo-500/50"
+                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
                   />
 
                   {/* Row 2 */}
                   <path
                     d="M27 45.5L30 48.5L35 42"
-                    stroke="#5B35F8"
+                    stroke="#4F46E5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1118,13 +1187,13 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="19"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#C8C0FA] dark:fill-indigo-500/50"
+                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
                   />
 
                   {/* Row 3 */}
                   <path
                     d="M27 59L30 62L35 55.5"
-                    stroke="#5B35F8"
+                    stroke="#4F46E5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1135,12 +1204,12 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="14"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#C8C0FA] dark:fill-indigo-500/50"
+                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
                   />
                 </g>
 
-                {/* Bottom-right circular vibrant violet Plus badge */}
-                <circle cx="67" cy="67" r="14.5" fill="#5B35F8" />
+                {/* Bottom-right circular vibrant indigo Plus badge */}
+                <circle cx="67" cy="67" r="14.5" fill="#4F46E5" />
                 <path
                   d="M67 60.5V73.5M60.5 67H73.5"
                   stroke="#FFFFFF"
@@ -1152,7 +1221,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
 
             <h3 className="text-[20px] sm:text-[21px] font-bold font-sans text-slate-900 dark:text-white leading-snug">
               Finish your{' '}
-              <span className="text-[#5B35F8] dark:text-indigo-400">setup</span>{' '}
+              <span className="text-indigo-600 dark:text-indigo-400">setup</span>{' '}
               first
             </h3>
 
@@ -1164,7 +1233,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
               <button
                 type="button"
                 onClick={onNavigateToHome}
-                className="mt-5.5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#5B35F8] to-[#522EEB] hover:from-[#4F2BE6] hover:to-[#4522D9] text-white font-sans text-[13px] font-bold shadow-[0_8px_20px_-6px_rgba(91,53,248,0.48)] active:scale-[0.97] transition-all cursor-pointer"
+                className="mt-5.5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-sans text-[13px] font-bold shadow-[0_8px_20px_-6px_rgba(79,70,229,0.42)] active:scale-[0.97] transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
                 <span>{hasPrompted ? 'Join Servers' : 'Go to Prompts'}</span>
@@ -1225,7 +1294,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
           </div>
         </div>
 
-        <div className="max-w-xl mx-auto w-full px-3 sm:px-4 py-3.5 space-y-3.5">
+        <div className="max-w-xl mx-auto w-full px-2 py-3.5 space-y-4">
         {/* Posts List */}
         {filteredPosts.length === 0 ? (
           <div className="py-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 space-y-2">
@@ -1248,11 +1317,11 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
             // Comments count: varies between 100 and 300 across posts, all unique
             const displayCommentsCount = post.totalCommentsCount || 100 + post.comments.length;
             
-            // Reactions: "If the number of likes or other emojis in the post surpasses the number of comments, make it less"
-            const rawReactions = Object.values(post.reactions).reduce((a, b) => a + b, 0);
-            const totalReactions = rawReactions >= displayCommentsCount
-              ? Math.max(1, displayCommentsCount - 15)
-              : rawReactions;
+            // Total reactions reflect exact current counts so adding/removing emojis updates immediately
+            const totalReactions = Math.max(
+              0,
+              Object.values(post.reactions).reduce((a, b) => a + (b || 0), 0)
+            );
 
             const userReactionObj = post.userReaction ? REACTION_CONFIG[post.userReaction] : null;
 
@@ -1642,6 +1711,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     onMouseLeave={() => setActiveReactionTrayPostId(null)}
                   >
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         if (userReactionObj) {
@@ -1650,16 +1720,24 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                           setActiveReactionTrayPostId(activeReactionTrayPostId === post.id ? null : post.id);
                         }
                       }}
-                      className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                      title={userReactionObj ? `Remove ${userReactionObj.label} reaction` : 'React to post'}
+                      className={`relative z-30 w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         userReactionObj
                           ? `${userReactionObj.color} ${userReactionObj.activeClass}`
-                          : 'text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100 dark:text-emerald-300 dark:bg-emerald-950/40'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                       }`}
                     >
-                      <span className="text-sm">
-                        {userReactionObj ? userReactionObj.emoji : '🚀'}
-                      </span>
-                      <span>{userReactionObj ? userReactionObj.label : 'Celebrate'}</span>
+                      {userReactionObj ? (
+                        <>
+                          <span className="text-sm leading-none">{userReactionObj.emoji}</span>
+                          <span>{userReactionObj.label}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Smile className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                          <span>React</span>
+                        </>
+                      )}
                     </button>
 
                     {/* Floating Reaction Tray with Backdrop */}
@@ -1679,15 +1757,18 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                             return (
                               <button
                                 key={key}
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleToggleReaction(post.id, key);
                                   setActiveReactionTrayPostId(null);
                                 }}
                                 className={`p-1.5 text-lg hover:scale-130 transition-transform rounded-full cursor-pointer ${
-                                  isSelected ? 'bg-indigo-100 dark:bg-indigo-950 scale-115' : ''
+                                  isSelected
+                                    ? 'bg-indigo-100 dark:bg-indigo-950 ring-2 ring-indigo-400 dark:ring-indigo-500 scale-115'
+                                    : ''
                                 }`}
-                                title={item.label}
+                                title={isSelected ? `Click to remove ${item.label}` : item.label}
                               >
                                 {item.emoji}
                               </button>
@@ -1864,83 +1945,15 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
       )}
 
       {/* Share / Repost Modal */}
-      {shareModalPost && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
-        >
-          <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-md p-5 border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                Share Post to Network
-              </h3>
-              <button
-                onClick={() => setShareModalPost(null)}
-                className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Add your thoughts (optional):
-              </label>
-              <textarea
-                value={repostThoughts}
-                onChange={(e) => setRepostThoughts(e.target.value)}
-                placeholder="What do you think about this update or story?"
-                rows={3}
-                className="w-full text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 resize-none"
-              />
-            </div>
-
-            {/* Repost summary box */}
-            <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start gap-2.5 text-xs">
-              <img
-                src={shareModalPost.authorAvatar}
-                alt={shareModalPost.authorName}
-                className="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5"
-              />
-              <div className="min-w-0">
-                <span className="font-bold text-slate-900 dark:text-white truncate block">
-                  {shareModalPost.authorName}
-                </span>
-                <p className="text-slate-600 dark:text-slate-300 line-clamp-2 text-[11px]">
-                  {shareModalPost.content}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <button
-                onClick={() => handleCopyPostLink(shareModalPost)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy Link</span>
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShareModalPost(null)}
-                  className="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleExecuteRepost}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md transition-all active:scale-95 cursor-pointer"
-                >
-                  <Repeat2 className="w-3.5 h-3.5" />
-                  <span>Repost Now</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <SharePostModal
+        post={shareModalPost}
+        onClose={() => {
+          setShareModalPost(null);
+          setRepostThoughts('');
+        }}
+        onRepost={(post, thoughts) => handleExecuteRepost(post, thoughts)}
+        onCopyLink={(post) => handleCopyPostLink(post)}
+      />
 
       {/* Fullscreen Lightbox Media Viewer Modal */}
       {selectedMediaPost && (
@@ -1962,6 +1975,8 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
           onToggleCommentReaction={handleToggleCommentReaction}
           onToggleReplyLike={handleToggleReplyLike}
           onToggleReplyReaction={handleToggleReplyReaction}
+          onDeleteComment={handleDeleteComment}
+          onDeleteReply={handleDeleteReply}
           onViewProfile={handleOpenProfile}
         />
       )}
@@ -1986,6 +2001,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
           }}
           userPlan={userPlan}
           onUnlockPlan={onUnlockPlan}
+          zIndexClass="z-[80]"
         />
       )}
 

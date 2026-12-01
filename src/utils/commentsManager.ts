@@ -513,9 +513,9 @@ export function getPostFullComments(post: Post): PostComment[] {
   // return them directly so all user interactions persist reliably.
   if (
     Array.isArray(post.comments) &&
-    post.comments.length > 0 &&
     (post._commentsHydrated === true ||
-      post.comments.some((c) => c.id.startsWith(`comm_${sanitizedPost.id}_`)))
+      (post.comments.length > 0 &&
+        post.comments.some((c) => c.id.startsWith(`comm_${sanitizedPost.id}_`))))
   ) {
     return post.comments;
   }
@@ -786,3 +786,42 @@ export function addCommentOrReplyInPost(
     _commentsHydrated: true,
   };
 }
+
+/**
+ * Hydrates a post's comments (if not already hydrated) and deletes a top-level comment (along with its replies).
+ */
+export function deleteCommentInPost(post: Post, commentId: string): Post {
+  const hydrated = getPostFullComments(post);
+  const updatedComments = hydrated.filter((c) => c.id !== commentId);
+  const nextTotal = updatedComments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
+
+  return {
+    ...post,
+    comments: updatedComments,
+    totalCommentsCount: nextTotal,
+    _commentsHydrated: true,
+  };
+}
+
+/**
+ * Hydrates a post's comments (if not already hydrated) and deletes a nested reply inside a comment.
+ */
+export function deleteReplyInPost(post: Post, commentId: string, replyId: string): Post {
+  const hydrated = getPostFullComments(post);
+  const updatedComments = hydrated.map((c) => {
+    if (c.id !== commentId) return c;
+    return {
+      ...c,
+      replies: (c.replies || []).filter((r) => r.id !== replyId),
+    };
+  });
+  const nextTotal = updatedComments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0);
+
+  return {
+    ...post,
+    comments: updatedComments,
+    totalCommentsCount: nextTotal,
+    _commentsHydrated: true,
+  };
+}
+

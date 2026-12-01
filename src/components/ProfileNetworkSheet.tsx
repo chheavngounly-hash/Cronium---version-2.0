@@ -69,6 +69,14 @@ interface ProfileNetworkSheetProps {
   isOwnProfile?: boolean;
   ownCommunities?: Community[];
   onMessageUser?: (user: User) => void;
+  onOpenProfile?: (person: {
+    id: string;
+    name: string;
+    avatar: string;
+    headline: string;
+    company?: string;
+  }) => void;
+  zIndexClass?: string;
 }
 
 interface NetworkCommunityItem {
@@ -514,6 +522,8 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
   isOwnProfile = false,
   ownCommunities,
   onMessageUser,
+  onOpenProfile,
+  zIndexClass = 'z-[60]',
 }) => {
   const [activeTab, setActiveTab] = useState<'communities' | 'connections'>(initialTab);
   const [followedIds, setFollowedIds] = useState<Set<string>>(new Set());
@@ -647,7 +657,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150"
+        className={`fixed inset-0 ${zIndexClass} flex items-end sm:items-center justify-center sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-150`}
         onClick={onClose}
       >
         <div
@@ -729,7 +739,7 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
           </div>
 
           {/* Scrollable LinkedIn-style List */}
-          <div className="flex-1 overflow-y-auto px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
+          <div className="flex-1 overflow-y-auto px-2 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
             <div className="space-y-2.5 shrink-0">
             {activeTab === 'communities' ? (
               communitiesList.length === 0 ? (
@@ -935,15 +945,23 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                           avatar: person.avatar,
                           kind: 'connection',
                         });
+                      } else if (onOpenProfile) {
+                        onOpenProfile({
+                          id: person.id,
+                          name: person.name,
+                          avatar: person.avatar,
+                          headline: person.headline,
+                          company: person.company,
+                        });
                       }
                     }}
-                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-colors ${
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
                       isHiddenFromOthers
                         ? 'bg-slate-50/90 dark:bg-slate-900/70 border-slate-200/90 dark:border-slate-800/90'
                         : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800'
                     } ${
-                      isBlurred
-                        ? 'cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700'
+                      isBlurred || onOpenProfile
+                        ? 'cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700 hover:shadow-xs'
                         : ''
                     }`}
                   >
@@ -952,21 +970,35 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                       <button
                         type="button"
                         onClick={(e) => {
+                          e.stopPropagation();
                           if (isBlurred) {
-                            e.stopPropagation();
                             setOfferPreview({
                               name: person.name,
                               status: person.status,
                               avatar: person.avatar,
                               kind: 'connection',
                             });
+                          } else if (onOpenProfile) {
+                            onOpenProfile({
+                              id: person.id,
+                              name: person.name,
+                              avatar: person.avatar,
+                              headline: person.headline,
+                              company: person.company,
+                            });
                           }
                         }}
-                        className={`relative w-12 h-12 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 ${
-                          isBlurred ? 'cursor-pointer' : 'cursor-default'
+                        className={`relative w-12 h-12 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 transition-shadow ${
+                          isBlurred
+                            ? 'cursor-pointer'
+                            : onOpenProfile
+                            ? 'cursor-pointer hover:ring-2 hover:ring-indigo-400'
+                            : 'cursor-default'
                         }`}
                         aria-label={
-                          isBlurred ? `Unlock ${person.name}'s profile` : person.name
+                          isBlurred
+                            ? `Unlock ${person.name}'s profile`
+                            : `View ${person.name}'s profile`
                         }
                       >
                         <img
@@ -1060,7 +1092,8 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                     ) : isOwnProfile ? (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           const targetUser: User = {
                             id: person.id,
                             name: person.name,
@@ -1081,7 +1114,10 @@ export const ProfileNetworkSheet: React.FC<ProfileNetworkSheetProps> = ({
                     ) : (
                       <button
                         type="button"
-                        onClick={() => toggleFollow(person.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleFollow(person.id);
+                        }}
                         className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer transition-colors ${
                           isFollowing
                             ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'

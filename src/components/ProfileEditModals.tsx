@@ -490,11 +490,11 @@ export const EditIdentityModal: React.FC<EditIdentityModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center sm:p-4 animate-in fade-in duration-150"
+      className="fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 max-h-[88dvh] flex flex-col overflow-hidden text-left"
+        className="w-full max-w-[496px] min-h-[82dvh] sm:min-h-[700px] max-h-[94dvh] sm:max-h-[790px] bg-white dark:bg-slate-900 rounded-t-[34px] sm:rounded-[34px] shadow-2xl border border-slate-200/80 dark:border-slate-800 flex flex-col overflow-hidden text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

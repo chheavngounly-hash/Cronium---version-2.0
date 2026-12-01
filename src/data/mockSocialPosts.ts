@@ -237,7 +237,7 @@ When scaling auto-regressive decoding loops across hundreds of thousands of core
     content: `Nothing resets architectural perspective like 12,000 feet of clean mountain air. Summiting Mt. Langley via New Army Pass, pushing past 14,026 feet above the cloud inversion at sunrise!`,
     tags: ['Hiking', 'Workplace', 'Outdoors', 'Philosophy'],
     mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=1200&auto=format&fit=crop&q=80',
     reactions: {
       like: 62,
       love: 41,
@@ -519,8 +519,9 @@ Six months ago, our team was drowning in 9:00 AM Zoom check-ins and fragmented c
     timestamp: '1d ago',
     content: `Achieved a new laboratory record of 420 microsecond coherence time on our planar fluxonium qubit inside the dilution refrigerator at 14 millikelvin today—a 3.4x improvement over our baseline!`,
     tags: ['Physics', 'Quantum', 'Cryogenics', 'DeepTech'],
-    mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=1200&auto=format&fit=crop&q=80',
+    mediaType: 'video',
+    mediaUrl: 'https://images.unsplash.com/photo-1532187643603-ba119ca4109e?w=1200&auto=format&fit=crop&q=80',
+    videoDuration: '1:18',
     reactions: {
       like: 74,
       insightful: 52,
@@ -770,7 +771,7 @@ When centralized utility grids experience peak thermal load, transformer overhea
     content: `First silicon boot on our 180nm neuromorphic test chip! Bio-spike pattern recognition is running at under 15 microwatts—over 80x more efficient than standard GPUs.`,
     tags: ['Research', 'Robotics', 'Neuromorphic', 'SlowLiving'],
     mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1591453089816-0fbb971b454c?w=1200&auto=format&fit=crop&q=80',
     reactions: {
       like: 58,
       insightful: 39,
@@ -1020,7 +1021,7 @@ When centralized utility grids experience peak thermal load, transformer overhea
 By expressing recursive SNARK circuits over homomorphic encodings, clinical researchers can verify genomic variant presence in sub-500ms with zero exposure of patient identities or protected health information. Benchmark benchmarks are published on GitHub!`,
     tags: ['Bioinformatics', 'ZeroKnowledge', 'Genomics', 'Privacy', 'Cryptocurrency'],
     mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?w=1200&auto=format&fit=crop&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?w=1200&auto=format&fit=crop&q=80',
     reactions: {
       like: 86,
       insightful: 54,
@@ -1154,8 +1155,9 @@ Zero cloud roundtrips, zero privacy leaks. It runs offline on smartphones, smart
     
 By monitoring continuous micro-seismic signatures in real-time, our neural mesh predicts thermal fluid channel migration hours before surface pressure changes occur, maximizing clean baseload kilowatt yields while mitigating seismic stress risks.`,
     tags: ['Geothermal', 'CleanEnergy', 'IoT', 'Geophysics'],
-    mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&auto=format&fit=crop&q=80',
+    mediaType: 'video',
+    mediaUrl: 'https://images.unsplash.com/photo-1509391111737-9b07f052f6b6?w=1200&auto=format&fit=crop&q=80',
+    videoDuration: '0:54',
     reactions: {
       like: 65,
       insightful: 42,
@@ -1272,8 +1274,9 @@ By pipelining batch state commits through lock-free ring buffers and using blake
     
 By modeling head-related transfer functions (HRTF) using customized pinna ray-tracing in Metal shaders, audio latency dropped to 4.2ms. Spatial localization tests show 3x improvement in elevation discernment for 3D collaborative rooms.`,
     tags: ['SpatialAudio', 'DSP', 'SoundEngineering', 'XR'],
-    mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&auto=format&fit=crop&q=80',
+    mediaType: 'video',
+    mediaUrl: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=1200&auto=format&fit=crop&q=80',
+    videoDuration: '1:05',
     reactions: {
       like: 58,
       insightful: 34,
@@ -1351,7 +1354,7 @@ Our automated topological routing protocol autonomously steered beam steering mi
 By combining distributed battery storage telemetry with predictive ML solar forecasting, the grid dynamically isolated line faults in 8ms and prevented 4 major brownout cascades across 14,000 households.`,
     tags: ['CleanTech', 'SmartGrid', 'RenewableEnergy', 'Microgrid'],
     mediaType: 'image',
-    mediaUrl: 'https://images.unsplash.com/photo-1497440001374-f26997328c1b?w=1200&auto=format&fit=crop&q=80',
+    mediaUrl: 'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=1200&auto=format&fit=crop&q=80',
     reactions: {
       like: 72,
       insightful: 49,

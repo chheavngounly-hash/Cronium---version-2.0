@@ -4,6 +4,20 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+
+function getGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        'User-Agent': 'aistudio-build',
+      },
+    },
+  });
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -218,6 +232,170 @@ async function startServer() {
 
   app.get('/healthz', (_req: Request, res: Response) => {
     res.status(200).json({ ok: true });
+  });
+
+  app.post('/api/ai/edit-profile', async (req: Request, res: Response) => {
+    const rawPrompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+    if (!rawPrompt) {
+      res.status(400).json({ error: 'Please enter a prompt describing how you want to customize your profile.' });
+      return;
+    }
+    if (rawPrompt.length > 800) {
+      res.status(400).json({ error: 'Prompt is too long. Please keep it under 800 characters.' });
+      return;
+    }
+
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(500).json({
+        error: 'Gemini API key is not configured. Please check your API key in Settings > Secrets.',
+      });
+      return;
+    }
+
+    const current = (req.body?.currentProfile ?? {}) as {
+      displayName?: string;
+      roleTitle?: string;
+      bio?: string;
+      primaryInstitution?: string;
+      secondaryInstitution?: string;
+      avatarFrame?: string;
+      coverId?: string;
+      availableFrames?: Array<{ id: string; name: string; subtitle: string }>;
+      availableCovers?: Array<{ id: string; name: string; tag: string }>;
+    };
+
+    const allowedFrameIds = ['none', 'open_to_collab', 'founder', 'builder', 'mentor', 'cronium_core'];
+    const availableCoversList = Array.isArray(current.availableCovers)
+      ? current.availableCovers.map((c) => `${c.id} (${c.name} - ${c.tag})`).join(', ')
+      : 'cover_skyscrapers, cover_alpine, cover_botanical, cover_sunset, cover_nordic';
+
+    const systemInstruction = [
+      'You are an executive personal branding and profile customization assistant inside the Cronium professional community platform.',
+      'Given the user\'s current profile and their natural-language customization prompt, return an updated profile JSON object.',
+      'Rules:',
+      '- Preserve the user\'s existing displayName, institutions, and factual details unless the prompt asks to change or refine them.',
+      '- Make roleTitle crisp and executive (under 85 characters).',
+      '- Make bio compelling, authentic, and concise (1 to 3 sentences, under 260 characters).',
+      '- Choose recommendedFrameId strictly from: none, open_to_collab, founder, builder, mentor, cronium_core. Never suggest Open to Work or Hiring.',
+      '- Only set recommendedCoverId to one of the available cover IDs if the user asks for a theme, aesthetic, vibe, or background change; otherwise return an empty string "".',
+      '- Provide a concise 1-sentence summary describing the edits made.',
+    ].join('\n');
+
+    const userMessage = [
+      `Current Profile:`,
+      `- Display Name: ${current.displayName || 'Jennies Vance'}`,
+      `- Role & Focus: ${current.roleTitle || ''}`,
+      `- Bio: ${current.bio || ''}`,
+      `- Primary Institution: ${current.primaryInstitution || ''}`,
+      `- Secondary Institution: ${current.secondaryInstitution || ''}`,
+      `- Current Frame: ${current.avatarFrame || 'none'}`,
+      `- Current Cover ID: ${current.coverId || ''}`,
+      `- Available Cover IDs: ${availableCoversList}`,
+      '',
+      `User Customization Prompt: "${rawPrompt}"`,
+    ].join('\n');
+
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: userMessage,
+        config: {
+          systemInstruction,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              displayName: { type: Type.STRING, description: 'Updated display name.' },
+              roleTitle: { type: Type.STRING, description: 'Updated role and focus headline.' },
+              bio: { type: Type.STRING, description: 'Updated concise executive bio.' },
+              primaryInstitution: { type: Type.STRING, description: 'Primary company, lab, or organization.' },
+              secondaryInstitution: { type: Type.STRING, description: 'Secondary institution or alma mater, or empty string.' },
+              recommendedFrameId: {
+                type: Type.STRING,
+                description: 'One of: none, open_to_collab, founder, builder, mentor, cronium_core.',
+              },
+              recommendedCoverId: {
+                type: Type.STRING,
+                description: 'Matching curated cover ID if requested, otherwise empty string.',
+              },
+              summary: { type: Type.STRING, description: 'Concise 1-sentence summary of edits made.' },
+            },
+            required: [
+              'displayName',
+              'roleTitle',
+              'bio',
+              'primaryInstitution',
+              'secondaryInstitution',
+              'recommendedFrameId',
+              'recommendedCoverId',
+              'summary',
+            ],
+          },
+        },
+      });
+
+      const rawText = (response.text ?? '').trim();
+      if (!rawText) {
+        res.status(502).json({ error: 'AI returned an empty response. Please try again.' });
+        return;
+      }
+
+      const parsed = JSON.parse(rawText) as Record<string, unknown>;
+      const safeFrame =
+        typeof parsed.recommendedFrameId === 'string' && allowedFrameIds.includes(parsed.recommendedFrameId)
+          ? parsed.recommendedFrameId
+          : current.avatarFrame && allowedFrameIds.includes(current.avatarFrame)
+          ? current.avatarFrame
+          : 'none';
+
+      res.status(200).json({
+        displayName:
+          typeof parsed.displayName === 'string' && parsed.displayName.trim()
+            ? parsed.displayName.trim()
+            : current.displayName || 'Jennies Vance',
+        roleTitle:
+          typeof parsed.roleTitle === 'string' && parsed.roleTitle.trim()
+            ? parsed.roleTitle.trim()
+            : current.roleTitle || '',
+        bio:
+          typeof parsed.bio === 'string' && parsed.bio.trim()
+            ? parsed.bio.trim()
+            : current.bio || '',
+        primaryInstitution:
+          typeof parsed.primaryInstitution === 'string'
+            ? parsed.primaryInstitution.trim()
+            : current.primaryInstitution || '',
+        secondaryInstitution:
+          typeof parsed.secondaryInstitution === 'string'
+            ? parsed.secondaryInstitution.trim()
+            : current.secondaryInstitution || '',
+        recommendedFrameId: safeFrame,
+        recommendedCoverId:
+          typeof parsed.recommendedCoverId === 'string' ? parsed.recommendedCoverId.trim() : '',
+        summary:
+          typeof parsed.summary === 'string' && parsed.summary.trim()
+            ? parsed.summary.trim()
+            : 'Customized your profile based on your prompt.',
+      });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unexpected error calling Gemini API.';
+      const status =
+        message.includes('403') || message.includes('PERMISSION_DENIED')
+          ? 403
+          : message.includes('429') || message.includes('RESOURCE_EXHAUSTED')
+          ? 429
+          : 502;
+      res.status(status).json({
+        error:
+          status === 403
+            ? 'Gemini API permission denied. Please verify your API key in Settings > Secrets.'
+            : status === 429
+            ? 'AI rate limit reached. Please wait a moment and try again.'
+            : `Could not customize profile with AI: ${message}`,
+      });
+    }
   });
 
   app.post('/api/feedback', async (req: Request, res: Response) => {

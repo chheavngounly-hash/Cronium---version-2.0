@@ -61,6 +61,18 @@ class FollowService {
     return nextState;
   }
 
+  public reset(): void {
+    this.followingIds.clear();
+    this.notifyListeners();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent(EVENT_NAME, {
+          detail: [],
+        })
+      );
+    }
+  }
+
   public subscribe(cb: (ids: Set<string>) => void): () => void {
     this.listeners.push(cb);
     cb(new Set(this.followingIds));

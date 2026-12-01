@@ -29,6 +29,8 @@ import { notificationService } from '../services/notifications';
 import { CURRENT_USER } from '../data/mockData';
 import { getProfileBadgeStyle } from '../utils/profileBadge';
 import { ProfileQrModal } from './ProfileQrModal';
+import { getMemberProfile, MemberProfileDetail } from '../data/mockMemberProfiles';
+import { getUserPosts } from '../data/userPostsData';
 
 export interface UnifiedProfileAchievement {
   id?: string;
@@ -75,6 +77,7 @@ interface UnifiedProfileViewProps {
   showFollowButton?: boolean;
   userPlan?: UserPlan;
   onUnlockPlan?: (plan: UserPlan) => void;
+  zIndexClass?: string;
 }
 
 function formatExternalDisplay(url: string): string {
@@ -113,11 +116,14 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
   showFollowButton = true,
   userPlan = 'free',
   onUnlockPlan,
+  zIndexClass = 'z-50',
 }) => {
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
   const [networkSheetTab, setNetworkSheetTab] = useState<'communities' | 'connections' | null>(null);
+  const [nestedConnectionProfile, setNestedConnectionProfile] = useState<MemberProfileDetail | null>(null);
+  const [nestedFollowing, setNestedFollowing] = useState(false);
   const [showAllAchievements, setShowAllAchievements] = useState(false);
   const [selectedAchievement, setSelectedAchievement] = useState<UnifiedProfileAchievement | null>(null);
   const [showAllPostsScreen, setShowAllPostsScreen] = useState(false);
@@ -130,6 +136,8 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
     setShowAllPostsScreen(false);
     setTargetPostId(null);
     setNetworkSheetTab(null);
+    setNestedConnectionProfile(null);
+    setNestedFollowing(false);
     setShowQrModal(false);
     setCopiedField(null);
   }, [profile.id]);
@@ -188,7 +196,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
+      className={`fixed inset-0 ${zIndexClass} flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200`}
       onClick={onClose}
     >
       <div
@@ -410,7 +418,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
               </div>
 
               {/* Monochrome 3-Column Metrics Summary Card */}
-              <div className="mt-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 py-3 px-2">
+              <div className="mt-4 -mx-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 py-3 px-1">
                 <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-slate-700/80 text-center">
                   <button
                     type="button"
@@ -465,12 +473,12 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           </div>
 
           {/* Lower Card Stack with Vertically Aligned Left-Column Icons */}
-          <div className="px-3.5 sm:px-4 pt-4 pb-6 space-y-4 text-left">
+          <div className="px-2 pt-4 pb-6 space-y-4 text-left">
             {/* Section 1: Identity & Credentials */}
-            <div className="px-4 py-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+            <div className="px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#F3EFFF] dark:bg-violet-950/70 text-[#6C3BF5] dark:text-violet-400 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] flex items-center justify-center shrink-0">
                     <Building2 className="w-5 h-5" />
                   </div>
                   <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">
@@ -594,10 +602,10 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
             {profile.achievements.length > 0 && (
               <div
                 ref={achievementsSectionRef}
-                className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden scroll-mt-4"
+                className="rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden scroll-mt-4"
               >
                 {/* Card Header */}
-                <div className="px-4 py-4 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
+                <div className="px-[11px] py-4 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                       <Trophy className="w-5 h-5" />
@@ -637,7 +645,7 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
                 </div>
 
                 {/* Clean Hairline-Separated Honors List */}
-                <div className="divide-y divide-slate-100 dark:divide-slate-800 px-4">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800 px-[11px]">
                   {(showAllAchievements
                     ? profile.achievements
                     : profile.achievements.slice(0, 2)
@@ -826,8 +834,83 @@ export const UnifiedProfileView: React.FC<UnifiedProfileViewProps> = ({
           connectionsCount={profile.connectionsCount}
           userPlan={userPlan}
           onUnlockPlan={onUnlockPlan}
+          zIndexClass={zIndexClass === 'z-50' ? 'z-[60]' : 'z-[80]'}
+          onOpenProfile={(person) => {
+            const detail = getMemberProfile(person.id, person.name, person.avatar, person.headline, {
+              company: person.company,
+              preserveExactAvatar: true,
+            });
+            setNestedFollowing(false);
+            setNestedConnectionProfile(detail);
+          }}
         />
       )}
+
+      {/* Nested Profile Modal when clicking a connection inside the Connections list */}
+      {nestedConnectionProfile && (() => {
+        const nestedPosts = getUserPosts(
+          nestedConnectionProfile.id,
+          nestedConnectionProfile.name,
+          nestedConnectionProfile.avatar,
+          nestedConnectionProfile.title
+        );
+        const nestedLinkedin =
+          nestedConnectionProfile.linkedinUrl ||
+          `linkedin.com/in/${nestedConnectionProfile.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}`;
+        const nestedGithub =
+          nestedConnectionProfile.githubUrl ||
+          `github.com/${nestedConnectionProfile.username.replace('@', '')}`;
+        const isNestedMe =
+          nestedConnectionProfile.id === CURRENT_USER.id ||
+          nestedConnectionProfile.id === 'user_jennies';
+        const nestedUnified: UnifiedProfileData = {
+          id: nestedConnectionProfile.id,
+          name: nestedConnectionProfile.name,
+          username: nestedConnectionProfile.username,
+          avatar: nestedConnectionProfile.avatar,
+          coverUrl: nestedConnectionProfile.coverUrl,
+          title: nestedConnectionProfile.title,
+          bio: nestedConnectionProfile.bio,
+          organization: nestedConnectionProfile.organization,
+          email: nestedConnectionProfile.email,
+          linkedinUrl: nestedLinkedin,
+          githubUrl: nestedGithub,
+          status: 'online',
+          communitiesCount: nestedConnectionProfile.communitiesCount,
+          connectionsCount: nestedConnectionProfile.connectionsCount,
+          achievementsCount: nestedConnectionProfile.achievements?.length || 4,
+          metrics: {
+            honors: nestedConnectionProfile.metrics?.honors || '1st',
+            patentsCount:
+              nestedConnectionProfile.metrics?.patentsCount ??
+              (nestedConnectionProfile.achievements?.length || 4) * 3 + 2,
+            contributorRank: nestedConnectionProfile.metrics?.contributorRank || 'Top 1%',
+          },
+          achievements: (nestedConnectionProfile.achievements || []).map((item, idx) => ({
+            id: `${nestedConnectionProfile.id}_ach_${idx}`,
+            icon: item.icon,
+            title: item.title,
+            organization: item.org,
+            year: item.year,
+            description: item.description,
+          })),
+          safetyNumber: nestedConnectionProfile.safetyNumber,
+        };
+        return (
+          <UnifiedProfileView
+            profile={nestedUnified}
+            posts={nestedPosts}
+            onClose={() => setNestedConnectionProfile(null)}
+            isFollowing={nestedFollowing}
+            onToggleFollow={() => setNestedFollowing((prev) => !prev)}
+            showFollowButton={!isNestedMe}
+            showMessageButton={false}
+            userPlan={userPlan}
+            onUnlockPlan={onUnlockPlan}
+            zIndexClass={zIndexClass === 'z-50' ? 'z-[70]' : 'z-[90]'}
+          />
+        );
+      })()}
     </div>
   );
 };

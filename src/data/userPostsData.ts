@@ -29,6 +29,7 @@ import {
 } from './mockData';
 import { INITIAL_SOCIAL_POSTS } from './mockSocialPosts';
 import { COMPREHENSIVE_FRESH_POSTS } from './freshFeedPostsData';
+import { getAllReservedCoverUrls } from './mockMemberProfiles';
 
 // ---------------------------------------------------------------------------
 // Curated profile-only posts for each individual.
@@ -122,6 +123,25 @@ Benchmark whitepaper & reproducible harness going public next week.`,
       sharesCount: 18,
       comments: [],
     },
+    {
+      id: 'post_jennies_silicon_rack_telemetry',
+      authorId: 'user_jennies',
+      authorName: 'Jennies Vance',
+      authorAvatar: jenniesPortrait,
+      authorHeadline: 'Head of AI Product & Systems Architecture',
+      communityId: 'machine-learning',
+      communityName: 'Cronium Infrastructure Core',
+      communityColor: 'indigo',
+      timestamp: '2w ago',
+      content: `Late-night hardware lab session tuning our regional optical relay cluster. Cutting tail-latency jitter below 1.8ms across 12 availability zones makes collaborative AI rooms feel genuinely instantaneous.`,
+      tags: ['Infrastructure', 'LowLatency', 'SystemsEngineering', 'Cronium'],
+      mediaType: 'image',
+      mediaUrl: 'https://images.unsplash.com/photo-1484950763426-56b5bf172dbb?w=1200&auto=format&fit=crop&q=80',
+      reactions: { like: 112, insightful: 74, brilliant: 49 },
+      totalCommentsCount: 131,
+      sharesCount: 21,
+      comments: [],
+    },
   ],
 
   // Kenji Takahashi — Aerospace Propulsion & Spacecraft Guidance
@@ -201,7 +221,7 @@ Next milestone: integrated hot-fire test with flight-weight composite feedlines.
       content: `Flight telemetry review from today's upper-stage bench run: high-frequency cavitation chatter on the LOX turbopump inducer is damped below 1.2% peak-to-peak after adding tuned Helmholtz acoustic cavities.`,
       tags: ['Propulsion', 'FluidDynamics', 'Acoustics', 'RealTimeSystems'],
       mediaType: 'image',
-      mediaUrl: 'https://images.unsplash.com/photo-1517976487502-5f6974797175?w=1200&auto=format&fit=crop&q=80',
+      mediaUrl: 'https://images.unsplash.com/photo-1457364887197-9150188c107b?w=1200&auto=format&fit=crop&q=80',
       reactions: { like: 145, insightful: 88, brilliant: 72 },
       totalCommentsCount: 147,
       sharesCount: 26,
@@ -459,7 +479,7 @@ Writing up the full PTX disassembly notes for anyone squeezing extra flops out o
       content: `Field audit out in the Mojave basin: swapping dark gravel for high-albedo crushed limestone beneath bifacial solar arrays boosted rear-side energy harvest by 23.4% with zero panel hardware changes.`,
       tags: ['SolarEnergy', 'MojaveDesert', 'Fieldwork', 'CleanTech'],
       mediaType: 'image',
-      mediaUrl: 'https://images.unsplash.com/photo-1508873696983-2df5293cb32b?w=1200&auto=format&fit=crop&q=80',
+      mediaUrl: 'https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=1200&auto=format&fit=crop&q=80',
       reactions: { like: 115, celebrate: 78, love: 52 },
       totalCommentsCount: 128,
       sharesCount: 17,
@@ -1312,10 +1332,75 @@ const FALLBACK_UNIQUE_MEDIA: Array<{
   { url: 'https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
   { url: 'https://images.unsplash.com/photo-1526374870839-e155464bb9b2?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
   { url: 'https://images.unsplash.com/photo-1544256718-3bcf237f3974?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1511497584788-876760111969?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1517976487492-5750f3195933?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1525182008055-f88b95ff7980?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1495567720989-cebdbdd97913?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1520085601670-ee14aa5fa3e8?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1502791451862-7bd8c1df43a7?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1516571748831-5d81767b788d?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1545987796-200677ee1011?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1533750349088-cd871a92f312?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1535378917042-10a22c95931a?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1558655146-d09347e92766?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1560264280-88b68371db39?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1543269865-cbf427effbad?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1547658719-da2b51169166?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1528909514045-2fa4ac7a08ba?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1534665482403-a909d0d97c67?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1581093588401-fbb62a02f120?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1581090700227-1e37b190418e?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1587620962725-abab7fe55159?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1597733336794-12d05021d510?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1605810230434-7631ac76ec81?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1604079628040-94301bb21b91?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1573495627361-d9b87960b12d?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1568952433726-3896e3881c65?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1607799279861-4dd421887fb3?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1617791160505-6f00504e3519?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1624996379697-f01d168b1a52?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1642104704074-907c0698cbd9?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1614728263952-84ea256f9679?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1620121692029-d088224ddc74?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
+  { url: 'https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?w=1200&auto=format&fit=crop&q=80', mediaType: 'image' },
 ];
 
-// Global registry ensuring NO TWO PEOPLE EVER share a fallback post photo or generated post text
-const usedGlobalPostMediaUrls = new Set<string>();
+// Global registry ensuring NO TWO PEOPLE EVER share a post photo AND NO post photo collides with any cover banner
+const usedGlobalPostMediaUrls = new Set<string>(getAllReservedCoverUrls());
 for (const p of [...INITIAL_SOCIAL_POSTS, ...COMPREHENSIVE_FRESH_POSTS]) {
   if (p.mediaUrl) usedGlobalPostMediaUrls.add(p.mediaUrl);
 }
@@ -1325,7 +1410,7 @@ for (const list of Object.values(DEDICATED_USER_POSTS)) {
   }
 }
 
-const assignedFallbackPostsByPerson = new Map<string, Post[]>();
+const finalizedPostsByPerson = new Map<string, Post[]>();
 
 // Diverse personalized fallback post archetypes — every template incorporates person-specific metrics & focus
 interface FallbackArchetype {
@@ -1539,8 +1624,119 @@ function claimUniqueFallbackMedia(seed: number): {
 }
 
 /**
- * Returns distinct, non-overlapping posts for any individual, always including
- * the image or video post(s) they published in the main Feed.
+ * Enforces an exact 2/3 visual-post ratio on any person's posts (e.g. 2/3 for 3 posts,
+ * 4/6 for 6 posts) while guaranteeing every attached image is globally unique across all
+ * different profiles and never overlaps with any cover banner.
+ */
+function enforceTwoThirdsVisualPosts(
+  posts: Post[],
+  seed: number,
+  feedPostIds: Set<string>
+): Post[] {
+  // Keep Jennies Vance's rich 6-post archive (4/6 = 2/3), and keep every other profile at
+  // a crisp 3 posts (2/3 = exact 2 images + 1 text-only under both Recent and Top sort).
+  const targetLen = posts.length >= 6 ? 6 : 3;
+  const targetVisual = (targetLen * 2) / 3; // 2 for 3 posts, 4 for 6 posts
+
+  // Separate visual vs text-only posts, preserving original order inside each bucket
+  const visual = posts.filter((p) => Boolean(p.mediaUrl));
+  const textOnly = posts.filter((p) => !p.mediaUrl);
+
+  const selected: Post[] = [];
+
+  // Select up to targetVisual visual posts
+  for (let i = 0; i < Math.min(visual.length, targetVisual); i++) {
+    selected.push({ ...visual[i] });
+  }
+
+  // Select up to (targetLen - targetVisual) text-only posts
+  const targetText = targetLen - targetVisual;
+  for (let i = 0; i < Math.min(textOnly.length, targetText); i++) {
+    selected.push({ ...textOnly[i] });
+  }
+
+  // If we still need posts to reach targetLen, pull remaining visual posts (converting extras to text-only)
+  // or remaining text-only posts (which will receive unique images below)
+  let extraVisualIdx = Math.min(visual.length, targetVisual);
+  let extraTextIdx = Math.min(textOnly.length, targetText);
+
+  while (selected.length < targetLen) {
+    if (extraTextIdx < textOnly.length) {
+      selected.push({ ...textOnly[extraTextIdx++] });
+    } else if (extraVisualIdx < visual.length) {
+      const stripped = { ...visual[extraVisualIdx++] };
+      if (!feedPostIds.has(stripped.id)) {
+        delete stripped.mediaUrl;
+        delete stripped.mediaType;
+        delete stripped.videoDuration;
+      }
+      selected.push(stripped);
+    } else {
+      break;
+    }
+  }
+
+  // Ensure exact count of visual posts === targetVisual
+  let currentVisualCount = selected.filter((p) => Boolean(p.mediaUrl)).length;
+
+  // Attach unique unused images if fewer than targetVisual posts have media
+  let claimStep = 0;
+  for (let i = 0; i < selected.length && currentVisualCount < targetVisual; i++) {
+    if (!selected[i].mediaUrl) {
+      const claimed = claimUniqueFallbackMedia(seed + claimStep * 17);
+      claimStep += 1;
+      if (claimed) {
+        selected[i] = {
+          ...selected[i],
+          mediaType: claimed.mediaType,
+          mediaUrl: claimed.url,
+          videoDuration: claimed.videoDuration,
+        };
+        currentVisualCount += 1;
+      }
+    }
+  }
+
+  // If more than targetVisual posts have media, strip media from excess posts (preferring non-Feed posts)
+  for (let i = selected.length - 1; i >= 0 && currentVisualCount > targetVisual; i--) {
+    if (selected[i].mediaUrl && !feedPostIds.has(selected[i].id)) {
+      const clone = { ...selected[i] };
+      delete clone.mediaUrl;
+      delete clone.mediaType;
+      delete clone.videoDuration;
+      selected[i] = clone;
+      currentVisualCount -= 1;
+    }
+  }
+  for (let i = selected.length - 1; i >= 0 && currentVisualCount > targetVisual; i--) {
+    if (selected[i].mediaUrl) {
+      const clone = { ...selected[i] };
+      delete clone.mediaUrl;
+      delete clone.mediaType;
+      delete clone.videoDuration;
+      selected[i] = clone;
+      currentVisualCount -= 1;
+    }
+  }
+
+  // Interleave cleanly so every 3-post slice has [visual, text-only, visual] (exact 2/3 on top 3 too!)
+  const finalVisual = selected.filter((p) => Boolean(p.mediaUrl));
+  const finalText = selected.filter((p) => !p.mediaUrl);
+  const ordered: Post[] = [];
+  let vIdx = 0;
+  let tIdx = 0;
+  while (ordered.length < selected.length) {
+    if (vIdx < finalVisual.length) ordered.push(finalVisual[vIdx++]);
+    if (tIdx < finalText.length) ordered.push(finalText[tIdx++]);
+    if (vIdx < finalVisual.length) ordered.push(finalVisual[vIdx++]);
+  }
+  return ordered;
+}
+
+/**
+ * Returns distinct, non-overlapping posts for any individual, guaranteeing
+ * exactly 2/3 of posts have unique images attached and zero image overlap across
+ * different profiles or cover backgrounds.
  */
 export function getUserPosts(
   userId: string,
@@ -1558,8 +1754,17 @@ export function getUserPosts(
     }));
   };
 
+  const displayName = userName || 'Verified Member';
   const dedicatedKey = resolveDedicatedKey(userId, userName);
+  const personKey = dedicatedKey || normalizePersonName(displayName) || userId.toLowerCase();
+
+  const cachedFinalized = finalizedPostsByPerson.get(personKey);
+  if (cachedFinalized) {
+    return syncWithAuthor(cachedFinalized);
+  }
+
   const feedPosts = getIndividualFeedPosts(userId, userName, dedicatedKey);
+  const feedPostIds = new Set<string>(feedPosts.map((p) => p.id));
   const profileOnlyPosts = dedicatedKey ? DEDICATED_USER_POSTS[dedicatedKey] || [] : [];
 
   const merged: Post[] = [];
@@ -1587,20 +1792,6 @@ export function getUserPosts(
     pushUnique(profileOnlyPosts[i]);
   }
 
-  if (merged.length >= 3) {
-    return syncWithAuthor(merged);
-  }
-
-  const displayName = userName || 'Verified Member';
-  const personKey = normalizePersonName(displayName) || userId.toLowerCase();
-  const cachedFallback = assignedFallbackPostsByPerson.get(personKey);
-  if (cachedFallback) {
-    for (const p of cachedFallback) {
-      pushUnique(p);
-    }
-    return syncWithAuthor(merged);
-  }
-
   const displayHeadline = userHeadline || `${displayName}'s Applied Research`;
   const focusPhrase = displayHeadline.split('•')[0].trim() || displayHeadline;
   const cleanId = userId || `user_${personKey.replace(/\s+/g, '_')}`;
@@ -1608,26 +1799,9 @@ export function getUserPosts(
 
   const needed = Math.max(0, 3 - merged.length);
   const archetypeCount = FALLBACK_ARCHETYPES.length;
-  const newlyGenerated: Post[] = [];
-  let mediaAssignedForPerson = 0;
 
   for (let idx = 0; idx < needed; idx++) {
     const archetype = FALLBACK_ARCHETYPES[(seed + idx * 2) % archetypeCount];
-    let mediaUrl: string | undefined;
-    let mediaType: 'image' | 'video' | undefined;
-    let videoDuration: string | undefined;
-
-    // Give each dynamic user at most 1 globally unshared visual post so all 60+ users stay 100% non-overlapping
-    if (archetype.hasMedia && mediaAssignedForPerson < 1) {
-      const claimed = claimUniqueFallbackMedia(seed + idx * 17);
-      if (claimed) {
-        mediaUrl = claimed.url;
-        mediaType = claimed.mediaType;
-        videoDuration = claimed.videoDuration;
-        mediaAssignedForPerson += 1;
-      }
-    }
-
     const metricA = 19 + ((seed + idx * 13) % 58);
     const metricB = 4 + ((seed + idx * 7) % 19);
 
@@ -1643,18 +1817,15 @@ export function getUserPosts(
       timestamp: archetype.timestamp,
       content: archetype.buildContent(focusPhrase, displayName, metricA, metricB),
       tags: archetype.tags,
-      mediaType,
-      mediaUrl,
-      videoDuration,
       reactions: { ...archetype.baseReactions },
       totalCommentsCount: archetype.commentsCount + ((seed + idx * 7) % 25),
       sharesCount: archetype.sharesCount + ((seed + idx * 3) % 11),
       comments: [],
     };
-    newlyGenerated.push(post);
     pushUnique(post);
   }
 
-  assignedFallbackPostsByPerson.set(personKey, newlyGenerated);
-  return syncWithAuthor(merged);
+  const finalized = enforceTwoThirdsVisualPosts(merged, seed, feedPostIds);
+  finalizedPostsByPerson.set(personKey, finalized);
+  return syncWithAuthor(finalized);
 }

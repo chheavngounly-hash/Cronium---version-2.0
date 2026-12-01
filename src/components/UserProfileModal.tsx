@@ -14,6 +14,7 @@ interface UserProfileModalProps {
   onStartDirectMessage?: (member: { id: string; name: string; avatar: string; role?: string }) => void;
   userPlan?: UserPlan;
   onUnlockPlan?: (plan: UserPlan) => void;
+  zIndexClass?: string;
 }
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
@@ -25,6 +26,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onStartDirectMessage,
   userPlan = 'free',
   onUnlockPlan,
+  zIndexClass,
 }) => {
   const [localIsFollowing, setLocalIsFollowing] = useState(initialIsFollowing);
 
@@ -108,6 +110,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       }
       userPlan={userPlan}
       onUnlockPlan={onUnlockPlan}
+      zIndexClass={zIndexClass}
     />
   );
 };

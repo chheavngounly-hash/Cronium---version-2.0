@@ -12,6 +12,7 @@ import {
   Copy,
   Check,
   Trash2,
+  Smile,
 } from 'lucide-react';
 import { Post, PostReactionType } from '../types/social';
 import { CURRENT_USER } from '../data/mockData';
@@ -107,7 +108,8 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
   const baseReactions = rawReactions >= displayCommentsCount
     ? Math.max(1, displayCommentsCount - 15)
     : rawReactions;
-  const totalReactions = baseReactions + (currentReaction && !post.userReaction ? 1 : 0);
+  const reactionDelta = (currentReaction ? 1 : 0) - (post.userReaction ? 1 : 0);
+  const totalReactions = Math.max(0, baseReactions + reactionDelta);
 
   const userReactionObj = currentReaction ? REACTION_CONFIG[currentReaction] : null;
 
@@ -497,16 +499,24 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
                 setActiveReactionTrayOpen((prev) => !prev);
               }
             }}
-            className={`w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            title={userReactionObj ? `Remove ${userReactionObj.label} reaction` : 'React to post'}
+            className={`relative z-30 w-full py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer ${
               userReactionObj
                 ? `${userReactionObj.color} ${userReactionObj.activeClass}`
-                : 'text-emerald-700 bg-emerald-50/80 hover:bg-emerald-100 dark:text-emerald-300 dark:bg-emerald-950/40'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <span className="text-sm">
-              {userReactionObj ? userReactionObj.emoji : '🚀'}
-            </span>
-            <span>{userReactionObj ? userReactionObj.label : 'Celebrate'}</span>
+            {userReactionObj ? (
+              <>
+                <span className="text-sm leading-none">{userReactionObj.emoji}</span>
+                <span>{userReactionObj.label}</span>
+              </>
+            ) : (
+              <>
+                <Smile className="w-4 h-4 text-slate-500 dark:text-slate-400" />
+                <span>React</span>
+              </>
+            )}
           </button>
 
           {/* Floating Reaction Tray with Backdrop */}
@@ -533,9 +543,11 @@ export const FeedPostCard: React.FC<FeedPostCardProps> = React.memo(({
                         setActiveReactionTrayOpen(false);
                       }}
                       className={`p-1.5 text-lg hover:scale-130 transition-transform rounded-full cursor-pointer ${
-                        isSelected ? 'bg-indigo-100 dark:bg-indigo-950 scale-115' : ''
+                        isSelected
+                          ? 'bg-indigo-100 dark:bg-indigo-950 ring-2 ring-indigo-400 dark:ring-indigo-500 scale-115'
+                          : ''
                       }`}
-                      title={item.label}
+                      title={isSelected ? `Click to remove ${item.label}` : item.label}
                     >
                       {item.emoji}
                     </button>

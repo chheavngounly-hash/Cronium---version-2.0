@@ -6,11 +6,16 @@ import { MediaViewerModal } from './MediaViewerModal';
 import { PostCommentsModal } from './PostCommentsModal';
 import { SharePostModal } from './SharePostModal';
 import { HashtagPageView } from './HashtagPageView';
+import { UserProfileModal } from './UserProfileModal';
 import { CURRENT_USER } from '../data/mockData';
+import { getMemberProfile, MemberProfileDetail } from '../data/mockMemberProfiles';
+import { followService } from '../utils/followService';
 import {
   addCommentOrReplyInPost,
   toggleCommentReactionInPost,
   toggleReplyReactionInPost,
+  deleteCommentInPost,
+  deleteReplyInPost,
 } from '../utils/commentsManager';
 import { gamificationService } from '../utils/gamificationService';
 import { notificationService } from '../services/notifications';
@@ -41,6 +46,19 @@ export const UserPostsSection: React.FC<UserPostsSectionProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<'recent' | 'top'>('recent');
   const [activeHashtag, setActiveHashtag] = useState<string | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<MemberProfileDetail | null>(null);
+  const [isFollowingProfile, setIsFollowingProfile] = useState(false);
+
+  const handleOpenLocalProfile = (
+    authorId: string,
+    authorName: string,
+    authorAvatar: string,
+    authorHeadline: string
+  ) => {
+    const profile = getMemberProfile(authorId, authorName, authorAvatar, authorHeadline);
+    setSelectedProfile(profile);
+    setIsFollowingProfile(followService.isFollowing(profile.id));
+  };
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -102,7 +120,7 @@ export const UserPostsSection: React.FC<UserPostsSectionProps> = ({
   return (
     <div className={`space-y-4 ${className}`}>
       {/* Clean Posts Section Header with Recent / Top Pill Toggle */}
-      <div className="flex items-center justify-between px-1 pt-1">
+      <div className="flex items-center justify-between px-3 pt-1">
         <div className="flex items-baseline gap-2">
           <h3 className="text-[15px] font-bold text-slate-900 dark:text-white leading-tight">
             Posts
@@ -146,7 +164,7 @@ export const UserPostsSection: React.FC<UserPostsSectionProps> = ({
             post={post}
             onOpenMedia={(p) => setSelectedMediaPost(p)}
             onOpenComments={(p) => setSelectedCommentsPost(p)}
-            onOpenProfile={onOpenProfile}
+            onOpenProfile={onOpenProfile || handleOpenLocalProfile}
             onOpenHashtag={(tag) => setActiveHashtag(tag)}
             onShare={(p) => setShareModalPost(p)}
             onDelete={onDeletePost ? (p) => setPostToDelete(p) : undefined}
@@ -295,7 +313,34 @@ export const UserPostsSection: React.FC<UserPostsSectionProps> = ({
               curr ? toggleReplyReactionInPost(curr, commentId, replyId, emoji) : curr
             );
           }}
-          onViewProfile={onOpenProfile}
+          onDeleteComment={(_postId, commentId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteCommentInPost(curr, commentId) : curr
+            );
+            showToast('Comment deleted');
+          }}
+          onDeleteReply={(_postId, commentId, replyId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteReplyInPost(curr, commentId, replyId) : curr
+            );
+            showToast('Reply deleted');
+          }}
+          onViewProfile={handleOpenLocalProfile}
+        />
+      )}
+
+      {/* Clickable Commenter & Member Profile Modal (sits cleanly above PostCommentsModal z-[70]) */}
+      {selectedProfile && (
+        <UserProfileModal
+          profile={selectedProfile}
+          isOpen={!!selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+          isFollowing={isFollowingProfile}
+          onToggleFollow={() => {
+            const nextVal = followService.toggleFollow(selectedProfile.id, selectedProfile.name);
+            setIsFollowingProfile(nextVal);
+          }}
+          zIndexClass="z-[85]"
         />
       )}
 

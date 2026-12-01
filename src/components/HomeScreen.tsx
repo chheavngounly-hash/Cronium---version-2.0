@@ -17,7 +17,7 @@ import { useVoiceCapture, VoicePromptStage } from '../hooks/useVoiceCapture';
 const ML_BAR_STYLE = {
   bg: 'bg-[#EFF3F8] hover:bg-[#E2E8F0] dark:bg-slate-800 dark:hover:bg-slate-700',
   text: 'text-[#334155] dark:text-slate-200',
-  selected: 'bg-[#4F46E5] text-white font-semibold shadow-xs',
+  selected: 'bg-[#4F46E5] hover:bg-[#4338CA] text-white font-semibold shadow-xs',
 };
 
 // Popular interests bars: previous 2 rows + a few concise additions (no sideways overflow)
@@ -129,20 +129,20 @@ const CurvedProgressBar: React.FC<{
   }
 
   return (
-    <div className="w-full max-w-md mx-auto py-0.5 px-0.5 space-y-1 text-left">
-      <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-        <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 text-[11px]">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse shrink-0" />
+    <div className="w-[95%] max-w-lg mx-auto py-0.5 space-y-1 text-left">
+      <div className="flex items-center justify-between text-[13px] text-slate-500 dark:text-slate-400">
+        <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 text-[13px]">
+          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0" />
           <span>{stepTitle}</span>
         </span>
-        <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono text-[11px]">
+        <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono tabular-nums text-[13px]">
           {Math.round(progressPercent)}%
         </span>
       </div>
 
       {/* Minimalist 3-segment progress indicator - ultra clean, simple, and space-saving */}
       <div className="grid grid-cols-3 gap-1.5 w-full">
-        <div className="h-1 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 rounded-full transition-all duration-300"
             style={{
@@ -150,7 +150,7 @@ const CurvedProgressBar: React.FC<{
             }}
           />
         </div>
-        <div className="h-1 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-indigo-500 to-rose-500 dark:from-indigo-400 dark:to-rose-400 rounded-full transition-all duration-300"
             style={{
@@ -163,7 +163,7 @@ const CurvedProgressBar: React.FC<{
             }}
           />
         </div>
-        <div className="h-1 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-rose-500 to-emerald-500 dark:from-rose-400 dark:to-emerald-400 rounded-full transition-all duration-300"
             style={{
@@ -258,7 +258,22 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const [pendingCommunity, setPendingCommunity] = useState<Community | null>(null);
   const [showPremiumModal, setShowPremiumModal] = useState(false);
-  const [promptGuidanceMessage, setPromptGuidanceMessage] = useState<string | null>(null);
+  const [promptGuidanceMessage, setPromptGuidanceMessageState] = useState<string | null>(null);
+  const promptGuidanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setPromptGuidanceMessage = (message: string | null) => {
+    if (promptGuidanceTimerRef.current) {
+      clearTimeout(promptGuidanceTimerRef.current);
+      promptGuidanceTimerRef.current = null;
+    }
+    setPromptGuidanceMessageState(message);
+    if (message) {
+      promptGuidanceTimerRef.current = setTimeout(() => {
+        setPromptGuidanceMessageState(null);
+        promptGuidanceTimerRef.current = null;
+      }, 2400);
+    }
+  };
 
   // "All features unlocked! Continuous prompt loop active." temporary banner
   // Appears only once and shows shortly after sending three prompts each time
@@ -280,8 +295,40 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   const homeScrollRef = useRef<HTMLDivElement>(null);
   const matchedCommunitiesRef = useRef<HTMLDivElement>(null);
+  const promptCardEndRef = useRef<HTMLDivElement>(null);
   const pendingScrollToMatchesRef = useRef(false);
   const scrollTimerRef = useRef<number | null>(null);
+
+  const scrollPromptCardToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    const runScroll = () => {
+      const container = homeScrollRef.current;
+      if (!hasPrompted && container) {
+        container.scrollTo({
+          top: container.scrollHeight,
+          behavior,
+        });
+        return;
+      }
+      const target = promptCardEndRef.current;
+      if (container && target) {
+        const containerRect = container.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const bottomDelta = targetRect.bottom - containerRect.bottom + 16;
+        if (bottomDelta > 0) {
+          container.scrollTo({
+            top: container.scrollTop + bottomDelta,
+            behavior,
+          });
+        }
+      } else if (target) {
+        target.scrollIntoView({ behavior, block: 'end' });
+      }
+    };
+    requestAnimationFrame(() => {
+      runScroll();
+      window.setTimeout(runScroll, 80);
+    });
+  };
 
   const scrollToMatchedCommunities = (behavior: ScrollBehavior = 'smooth') => {
     const container = homeScrollRef.current;
@@ -302,6 +349,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   useEffect(() => {
     return () => {
+      if (promptGuidanceTimerRef.current) {
+        clearTimeout(promptGuidanceTimerRef.current);
+      }
       if (unlockedStatementTimerRef.current) {
         clearTimeout(unlockedStatementTimerRef.current);
       }
@@ -411,17 +461,19 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     }
   };
   
-  // Step-by-step guidance on first open: Step 1 (Prompt bar) -> Step 2 (Popular interests)
-  const [guidanceStep, setGuidanceStep] = useState<1 | 2 | null>(1);
+  // Step-by-step guidance on first open only (before the user prompts): Step 1 (Prompt bar) -> Step 2 (Popular topics)
+  const [guidanceStep, setGuidanceStep] = useState<1 | 2 | null>(() => (hasPrompted ? null : 1));
+  const activeGuidanceStep: 1 | 2 | null = hasPrompted ? null : guidanceStep;
 
   const handleSkipGuidance = () => {
     setGuidanceStep(null);
   };
 
   const handleNextGuidance = () => {
-    if (guidanceStep === 1) {
+    if (activeGuidanceStep === 1) {
       setGuidanceStep(2);
       setShowBrainstormInterests(true);
+      scrollPromptCardToBottom('smooth');
     } else {
       setGuidanceStep(null);
     }
@@ -439,10 +491,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     stopRecording,
   } = useVoiceCapture();
 
-  // Synchronize completed state if hasPrompted is true externally
+  // Synchronize completed state if hasPrompted is true externally and permanently clear onboarding guidance
   useEffect(() => {
     if (hasPrompted) {
       setPromptStage('completed');
+      setGuidanceStep(null);
     }
   }, [hasPrompted]);
 
@@ -601,6 +654,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     setPromptedInterests(toPrompt);
     setSelectedInterests(toPrompt);
     setPromptGuidanceMessage(null);
+    setGuidanceStep(null);
     // Move to second prompt: Hobbies (separate interface; other two features remain hidden)
     setPromptStage('hobbies');
   };
@@ -645,6 +699,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
     setPromptedGoals(toGoals);
     setPromptGuidanceMessage(null);
+    setGuidanceStep(null);
     pendingScrollToMatchesRef.current = true;
     setPromptStage('completed');
     triggerUnlockedStatement();
@@ -1008,7 +1063,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         className="flex flex-col flex-1 h-full min-h-0 bg-[#F7F9FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
       >
         {/* Static Top Header */}
-        <div className="px-5 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
+        <div className="px-4 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -1069,20 +1124,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         {/* Hobbies Main Content */}
-        <div className="px-5 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full animate-in fade-in duration-200">
+        <div className="px-2 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full animate-in fade-in duration-200">
           {/* Hero Greeting matching reference typography & spacing */}
-          <div className="flex items-center justify-between gap-3 text-left">
+          <div className="px-2 flex items-center justify-between gap-3 text-left">
             <div className="min-w-0">
               <p className="font-display text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] leading-none text-slate-400 dark:text-slate-400 mb-2">
                 AI Community Matchmaker
               </p>
               <h1 className="text-[22px] sm:text-[24px] font-extrabold tracking-[-0.03em] leading-[1.16] font-display">
                 <span className="text-[#0F172A] dark:text-white">Welcome </span>
-                <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                   jennies
                 </span>
                 <span className="text-[#0F172A] dark:text-white">, to </span>
-                <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                   Cronium
                 </span>
               </h1>
@@ -1100,10 +1155,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           />
 
           {/* Main White Prompt Card matching attached image */}
-          <div className="p-4 sm:p-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
+          <div className="px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
             <div className="flex items-center justify-between">
-              <label className="text-xs sm:text-[13px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+              <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
+                <Heart className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>How do you spend your free time?</span>
               </label>
             </div>
@@ -1149,7 +1204,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                   isRecording && recordingStage === 'hobbies'
                     ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
+                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
                 }`}
                 title={isRecording && recordingStage === 'hobbies' ? 'Stop voice capture' : 'Speak your offline & fun hobbies'}
                 aria-label={isRecording && recordingStage === 'hobbies' ? 'Stop voice capture' : 'Start voice capture'}
@@ -1171,8 +1226,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Popular Offline & Fun Chips preserved in single pale-blue color */}
             <div className="space-y-2 text-left pt-0.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <Heart className="w-3.5 h-3.5 text-[#F43F5E] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-600 dark:text-slate-300">
+                <Heart className="w-4 h-4 text-[#F43F5E] shrink-0" />
                 <span>Popular offline &amp; fun (Tap to add)</span>
               </div>
 
@@ -1207,7 +1262,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {/* Primary CTA */}
             <button
               onClick={handleHobbiesSubmit}
-              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.3)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.34)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <span className="relative z-10">Next: Right Now</span>
@@ -1266,7 +1321,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         className="flex flex-col flex-1 h-full min-h-0 bg-[#F7F9FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
       >
         {/* Static Top Header */}
-        <div className="px-5 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
+        <div className="px-4 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
@@ -1327,20 +1382,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
 
         {/* Goals Main Content */}
-        <div className="px-5 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full animate-in fade-in duration-200">
+        <div className="px-2 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full animate-in fade-in duration-200">
           {/* Hero Greeting matching reference typography & spacing */}
-          <div className="flex items-center justify-between gap-3 text-left">
+          <div className="px-2 flex items-center justify-between gap-3 text-left">
             <div className="min-w-0">
               <p className="font-display text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] leading-none text-slate-400 dark:text-slate-400 mb-2">
                 AI Community Matchmaker
               </p>
               <h1 className="text-[22px] sm:text-[24px] font-extrabold tracking-[-0.03em] leading-[1.16] font-display">
                 <span className="text-[#0F172A] dark:text-white">Welcome </span>
-                <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                   jennies
                 </span>
                 <span className="text-[#0F172A] dark:text-white">, to </span>
-                <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                   Cronium
                 </span>
               </h1>
@@ -1358,10 +1413,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           />
 
           {/* Main White Prompt Card matching attached image */}
-          <div className="p-4 sm:p-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
+          <div className="px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
             <div className="flex items-center justify-between">
-              <label className="text-xs sm:text-[13px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-[#4F46E5]" />
+              <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
+                <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>What are you hoping to build, learn, or find here?</span>
               </label>
             </div>
@@ -1407,7 +1462,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                   isRecording && recordingStage === 'goals'
                     ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700'
+                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
                 }`}
                 title={isRecording && recordingStage === 'goals' ? 'Stop voice capture' : 'Speak your goals right now'}
                 aria-label={isRecording && recordingStage === 'goals' ? 'Stop voice capture' : 'Start voice capture'}
@@ -1429,8 +1484,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Popular Right Now Chips preserved in single pale-blue color */}
             <div className="space-y-2 text-left pt-0.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                <Target className="w-3.5 h-3.5 text-[#F43F5E] shrink-0" />
+              <div className="flex items-center gap-1.5 text-[14px] font-semibold text-slate-600 dark:text-slate-300">
+                <Target className="w-4 h-4 text-[#F43F5E] shrink-0" />
                 <span>Popular right now (Tap to add)</span>
               </div>
 
@@ -1465,7 +1520,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {/* Primary CTA */}
             <button
               onClick={handleGoalsSubmit}
-              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.3)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.34)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <Sparkles className="relative z-10 w-4 h-4" />
@@ -1523,7 +1578,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       className="flex flex-col flex-1 h-full min-h-0 bg-[#F7F9FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
     >
       {/* Static Top Header matching attached screenshot */}
-      <div className="px-5 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
+      <div className="px-4 pt-11 pb-2 flex items-center justify-between shrink-0 max-w-lg mx-auto w-full">
         {/* Brand */}
         <div className="flex items-center gap-2">
           <CroniumLogo variant="app-icon" className="w-7 h-7 rounded-xl shadow-2xs" />
@@ -1584,20 +1639,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </div>
 
       {/* Main Content Area */}
-      <div className="px-5 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full">
+      <div className="px-2 pb-6 pt-3 flex flex-col space-y-5 max-w-lg mx-auto w-full">
         {/* Hero Greeting matching reference typography & spacing, keeping "Welcome jennies, to Cronium" */}
-        <div className="flex items-center justify-between gap-3 text-left">
+        <div className="px-2 flex items-center justify-between gap-3 text-left">
           <div className="min-w-0">
             <p className="font-display text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.09em] leading-none text-slate-400 dark:text-slate-400 mb-2">
               AI Community Matchmaker
             </p>
             <h1 className="text-[22px] sm:text-[24px] font-extrabold tracking-[-0.03em] leading-[1.16] font-display">
               <span className="text-[#0F172A] dark:text-white">Welcome </span>
-              <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                 jennies
               </span>
               <span className="text-[#0F172A] dark:text-white">, to </span>
-              <span className="bg-gradient-to-r from-[#633EF5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#4F46E5] via-[#4F6AF5] to-[#0EA5E9] bg-clip-text text-transparent">
                 Cronium
               </span>
             </h1>
@@ -1651,7 +1706,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         )}
 
         {/* Main White Prompt Card */}
-        <div className="p-4 sm:p-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-4 text-left w-full">
+        <div className="px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-4 text-left w-full">
           {hasPrompted ? (
             /* Post-prompt 3-stage unified segmented pill switcher */
             <div className="space-y-4">
@@ -1706,20 +1761,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs sm:text-[13px] font-bold text-black dark:text-white flex items-center gap-1.5 min-w-0">
+                <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5 min-w-0">
                   {loopStage === 'hobbies' ? (
                     <>
-                      <Heart className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                      <Heart className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                       <span>How do you spend your free time?</span>
                     </>
                   ) : loopStage === 'goals' ? (
                     <>
-                      <Target className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                      <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                       <span>What are you hoping to build, learn, or find here?</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                       <span>What topics could you talk about for hours?</span>
                     </>
                   )}
@@ -1738,15 +1793,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </div>
               ) : (
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-xs sm:text-[13px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />
+                  <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                     <span>What topics could you talk about for hours?</span>
                   </label>
                 </div>
               )}
 
-              {/* Step 1 Guidance Bar: Points directly to prompt bar */}
-              {guidanceStep === 1 && (
+              {/* Step 1 Guidance Bar: Points directly to prompt bar (shown only before prompting) */}
+              {activeGuidanceStep === 1 && (
                 <OnboardingGuidance
                   step={1}
                   onNext={handleNextGuidance}
@@ -1816,7 +1871,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   }
                   rows={4}
                   className={`w-full h-[118px] sm:h-[124px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl transition-all resize-none leading-relaxed ${
-                    guidanceStep === 1
+                    activeGuidanceStep === 1
                       ? 'border-2 border-indigo-400 dark:border-indigo-500 ring-4 ring-indigo-400/40 shadow-xl shadow-indigo-400/20'
                       : 'border-2 border-indigo-200/90 dark:border-indigo-900/80 shadow-md focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/60'
                   }`}
@@ -1855,8 +1910,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                           isStageRecording
                             ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                            : 'bg-indigo-600 hover:bg-indigo-700'
-                        } ${guidanceStep === 1 && !isStageRecording ? 'ring-4 ring-indigo-400 shadow-xl shadow-indigo-500/40 scale-105' : ''}`}
+                            : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
+                        } ${activeGuidanceStep === 1 && !isStageRecording ? 'ring-4 ring-indigo-400 shadow-xl shadow-indigo-500/40 scale-105' : ''}`}
                         title={isStageRecording ? 'Stop voice capture' : 'Tap to speak your interests'}
                         aria-label={isStageRecording ? 'Stop voice capture' : 'Start voice capture'}
                       >
@@ -1881,8 +1936,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               {/* Suggestion Pills contextually based on loopStage or Step 1 (Preserving pale-blue interest bars) */}
               {(!hasPrompted || loopStage === 'interests' || loopStage === null) && (
                 <div className="space-y-2 text-left pt-0.5 w-full relative">
-                  {/* Step 2 Guidance Bar: Points directly to Popular Interests */}
-                  {guidanceStep === 2 && (
+                  {/* Step 2 Guidance Bar: Points directly to Popular Interests (shown only before prompting) */}
+                  {activeGuidanceStep === 2 && (
                     <OnboardingGuidance
                       step={2}
                       onNext={handleNextGuidance}
@@ -1891,16 +1946,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   )}
                   <button
                     type="button"
-                    onClick={() => setShowBrainstormInterests((prev) => !prev)}
-                    className={`flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-xs font-semibold text-slate-700 dark:text-slate-200 ${
-                      guidanceStep === 2
+                    onClick={() => {
+                      if (activeGuidanceStep === 1) {
+                        setGuidanceStep(2);
+                        setShowBrainstormInterests(true);
+                        scrollPromptCardToBottom('smooth');
+                        return;
+                      }
+                      const container = homeScrollRef.current;
+                      const isNotAtBottom =
+                        !hasPrompted &&
+                        container &&
+                        container.scrollTop + container.clientHeight < container.scrollHeight - 24;
+                      if (isNotAtBottom && showBrainstormInterests) {
+                        scrollPromptCardToBottom('smooth');
+                        return;
+                      }
+                      const nextOpen = !showBrainstormInterests;
+                      setShowBrainstormInterests(nextOpen);
+                      if (nextOpen) {
+                        scrollPromptCardToBottom('smooth');
+                      }
+                    }}
+                    className={`flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-[14px] font-semibold text-slate-700 dark:text-slate-200 ${
+                      activeGuidanceStep === 2
                         ? 'border-2 border-indigo-400 dark:border-indigo-500 ring-4 ring-indigo-400/40 shadow-md shadow-indigo-400/25 bg-indigo-50/80 dark:bg-indigo-950/40'
                         : 'border border-slate-200/80 dark:border-slate-700/80'
                     }`}
                   >
                     <div className="flex items-center gap-1.5">
-                      <Sparkles className={`w-3.5 h-3.5 ${guidanceStep === 2 ? 'text-indigo-600 dark:text-indigo-400 fill-indigo-500' : 'text-[#F43F5E]'}`} />
-                      <span className={guidanceStep === 2 ? 'text-indigo-950 dark:text-indigo-100 font-bold' : ''}>
+                      <Sparkles className="w-4 h-4 text-[#F43F5E] shrink-0" />
+                      <span className={activeGuidanceStep === 2 ? 'text-indigo-950 dark:text-indigo-100 font-bold' : ''}>
                         Popular topics (Tap to add)
                       </span>
                     </div>
@@ -1943,11 +2019,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <div className="space-y-2 text-left pt-0.5 w-full">
                   <button
                     type="button"
-                    onClick={() => setShowBrainstormHobbies((prev) => !prev)}
-                    className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    onClick={() => {
+                      const nextOpen = !showBrainstormHobbies;
+                      setShowBrainstormHobbies(nextOpen);
+                      if (nextOpen) {
+                        scrollPromptCardToBottom('smooth');
+                      }
+                    }}
+                    className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-[14px] font-semibold text-slate-700 dark:text-slate-200"
                   >
                     <div className="flex items-center gap-1.5">
-                      <Heart className="w-3.5 h-3.5 text-rose-500" />
+                      <Heart className="w-4 h-4 text-rose-500" />
                       <span>Popular offline &amp; fun (Tap to add)</span>
                     </div>
                     <ChevronDown
@@ -1989,11 +2071,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <div className="space-y-2 text-left pt-0.5 w-full">
                   <button
                     type="button"
-                    onClick={() => setShowBrainstormGoals((prev) => !prev)}
-                    className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-xs font-semibold text-slate-700 dark:text-slate-200"
+                    onClick={() => {
+                      const nextOpen = !showBrainstormGoals;
+                      setShowBrainstormGoals(nextOpen);
+                      if (nextOpen) {
+                        scrollPromptCardToBottom('smooth');
+                      }
+                    }}
+                    className="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-[14px] font-semibold text-slate-700 dark:text-slate-200"
                   >
                     <div className="flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-[#F43F5E] shrink-0" />
+                      <Target className="w-4 h-4 text-[#F43F5E] shrink-0" />
                       <span>Popular right now (Tap to add)</span>
                     </div>
                     <ChevronDown
@@ -2055,7 +2143,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         promptTextareaRef.current?.focus();
                       }
                     }}
-                    className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.3)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.34)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+                    className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
                   >
                     <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                     <Sparkles className="relative z-10 w-4 h-4" />
@@ -2064,6 +2152,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   </button>
                 );
               })()}
+          <div ref={promptCardEndRef} className="h-0" aria-hidden="true" />
         </div>
 
         {/* Dynamic Matched Communities Section (Only appears after all prompts are sent: hasPrompted) */}
@@ -2168,7 +2257,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 {displayCommunities.map((community, cIdx) => (
                   <div
                     key={`${community.id}_${cIdx}`}
-                    className="p-3.5 sm:p-4 rounded-[26px] transition-shadow duration-150 text-left flex flex-col gap-2.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)]"
+                    className="px-3 py-3.5 sm:px-3.5 sm:py-4 rounded-[26px] transition-shadow duration-150 text-left flex flex-col gap-2.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-500/70 shadow-2xs hover:shadow-[0_4px_16px_rgba(99,102,241,0.09)]"
                   >
                     <div className="flex items-center justify-between gap-3.5">
                       <div

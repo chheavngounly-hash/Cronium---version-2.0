@@ -31,6 +31,8 @@ import {
   addCommentOrReplyInPost,
   toggleCommentReactionInPost,
   toggleReplyReactionInPost,
+  deleteCommentInPost,
+  deleteReplyInPost,
 } from '../utils/commentsManager';
 import { SharePostModal } from './SharePostModal';
 import { gamificationService } from '../utils/gamificationService';
@@ -102,7 +104,7 @@ const BrandLogoBadge: React.FC<{ variant: BrandLogoVariant; size?: 'md' | 'lg' }
           className={`${dim} bg-[#8C1515] border border-red-900/40 shadow-[0_6px_18px_-6px_rgba(140,21,21,0.45)] flex flex-col items-center justify-center shrink-0 select-none`}
         >
           <span
-            className={`font-serif font-extrabold text-white leading-none ${
+            className={`font-display font-extrabold text-white leading-none ${
               size === 'lg' ? 'text-[22px]' : 'text-[17px]'
             }`}
           >
@@ -883,6 +885,18 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
               curr ? toggleReplyReactionInPost(curr, commentId, replyId, emoji) : curr
             );
           }}
+          onDeleteComment={(_postId, commentId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteCommentInPost(curr, commentId) : curr
+            );
+            showToast('Comment deleted');
+          }}
+          onDeleteReply={(_postId, commentId, replyId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteReplyInPost(curr, commentId, replyId) : curr
+            );
+            showToast('Reply deleted');
+          }}
           onViewProfile={handleOpenProfile}
         />
       )}
@@ -918,6 +932,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
           }}
           userPlan={userPlan}
           onUnlockPlan={onUnlockPlan}
+          zIndexClass="z-[80]"
         />
       )}
     </div>

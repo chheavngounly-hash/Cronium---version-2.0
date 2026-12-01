@@ -53,6 +53,9 @@ import {
   GraduationCap,
   Zap,
   Plus,
+  Upload,
+  RotateCcw,
+  Loader2,
 } from 'lucide-react';
 import profileCoverSkyscrapers from '../assets/images/profile_cover_skyscrapers_1795793589966.jpg';
 import {
@@ -83,6 +86,8 @@ import {
   formatDisplayUrl,
 } from './ProfileEditModals';
 import { ProfileNetworkSheet } from './ProfileNetworkSheet';
+import { UserProfileModal } from './UserProfileModal';
+import { getMemberProfile, MemberProfileDetail } from '../data/mockMemberProfiles';
 import { getProfileBadgeStyle } from '../utils/profileBadge';
 import { ProfileQrModal } from './ProfileQrModal';
 
@@ -136,6 +141,12 @@ const INITIAL_ACHIEVEMENTS: AchievementItem[] = [
 
 export const CURATED_COVER_BACKGROUNDS = [
   {
+    id: 'architectural',
+    name: 'Nordic Valley Overlook',
+    tag: 'Serene Landscape',
+    url: 'https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?w=1200&auto=format&fit=crop&q=80',
+  },
+  {
     id: 'glass_tower',
     name: 'Skyscraper Architectural Facade',
     tag: 'Executive Corporate',
@@ -143,27 +154,21 @@ export const CURATED_COVER_BACKGROUNDS = [
   },
   {
     id: 'tech_campus',
-    name: 'Modern Glass Headquarters',
-    tag: 'Silicon Valley Campus',
-    url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1200&auto=format&fit=crop&q=80',
+    name: 'Alpine Ridge Horizon',
+    tag: 'Executive Summit',
+    url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&auto=format&fit=crop&q=80',
   },
   {
     id: 'datacenter',
-    name: 'Neural Datacenter Corridor',
-    tag: 'Cloud Infrastructure',
-    url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1200&auto=format&fit=crop&q=80',
+    name: 'Botanical Glass Conservatory',
+    tag: 'Organic Minimalism',
+    url: 'https://images.unsplash.com/photo-1465146633011-14f8e0781093?w=1200&auto=format&fit=crop&q=80',
   },
   {
     id: 'alpine',
-    name: 'Alpine Executive Summit',
-    tag: 'Mountain Horizon',
-    url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 'architectural',
-    name: 'Minimalist Design Studio',
-    tag: 'Creative Loft',
-    url: 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=1200&auto=format&fit=crop&q=80',
+    name: 'Golden Sunset Horizon',
+    tag: 'Coastal Atmosphere',
+    url: 'https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=1200&auto=format&fit=crop&q=80',
   },
 ];
 
@@ -186,6 +191,7 @@ try {
 
 // Session-only in-memory profile state (persists across tab switches during a session,
 // but NEVER saved across page refreshes or platform updates)
+const INITIAL_DEFAULT_AVATAR = CURRENT_USER.avatar;
 const DEFAULT_WORK_EMAIL = 'jennies.vance@cronium.network';
 const DEFAULT_LINKEDIN_URL = 'linkedin.com/in/jennies-vance';
 const DEFAULT_GITHUB_URL = 'github.com/jennies-vance';
@@ -196,8 +202,153 @@ const DEFAULT_ACHIEVEMENT_METRICS: AchievementMetrics = {
   contributor: 'Top 0.1%',
 };
 
+type ProfileAvatarFrameId =
+  | 'none'
+  | 'open_to_collab'
+  | 'founder'
+  | 'builder'
+  | 'mentor'
+  | 'cronium_core';
+
+interface ProfileAvatarFrameConfig {
+  id: ProfileAvatarFrameId;
+  name: string;
+  subtitle: string;
+  arcLabel: string;
+  gradientStart: string;
+  gradientEnd: string;
+  ringColor: string;
+  badgeBgClass: string;
+}
+
+const PROFILE_AVATAR_FRAMES: ProfileAvatarFrameConfig[] = [
+  {
+    id: 'none',
+    name: 'No Frame',
+    subtitle: 'Clean executive portrait',
+    arcLabel: '',
+    gradientStart: 'transparent',
+    gradientEnd: 'transparent',
+    ringColor: 'transparent',
+    badgeBgClass: 'bg-slate-200 dark:bg-slate-700',
+  },
+  {
+    id: 'open_to_collab',
+    name: '#OPEN TO COLLAB',
+    subtitle: 'Signal readiness for research & build sprints',
+    arcLabel: '#COLLAB',
+    gradientStart: '#4F46E5',
+    gradientEnd: '#0EA5E9',
+    ringColor: '#4F46E5',
+    badgeBgClass: 'bg-indigo-600',
+  },
+  {
+    id: 'founder',
+    name: '#FOUNDER',
+    subtitle: 'Executive builder & venture lead frame',
+    arcLabel: '#FOUNDER',
+    gradientStart: '#B45309',
+    gradientEnd: '#F59E0B',
+    ringColor: '#F59E0B',
+    badgeBgClass: 'bg-amber-600',
+  },
+  {
+    id: 'builder',
+    name: '#BUILDER',
+    subtitle: 'Systems architect & product creator ring',
+    arcLabel: '#BUILDER',
+    gradientStart: '#6D28D9',
+    gradientEnd: '#6366F1',
+    ringColor: '#6D28D9',
+    badgeBgClass: 'bg-violet-600',
+  },
+  {
+    id: 'mentor',
+    name: '#MENTORING',
+    subtitle: 'Available to advise peers & community builders',
+    arcLabel: '#MENTORING',
+    gradientStart: '#0369A1',
+    gradientEnd: '#14B8A6',
+    ringColor: '#0EA5E9',
+    badgeBgClass: 'bg-sky-600',
+  },
+  {
+    id: 'cronium_core',
+    name: '#CRONIUM CORE',
+    subtitle: 'Verified mesh pioneer & community leader',
+    arcLabel: '#CRONIUM',
+    gradientStart: '#047857',
+    gradientEnd: '#10B981',
+    ringColor: '#10B981',
+    badgeBgClass: 'bg-emerald-600',
+  },
+];
+
+const AI_PROFILE_PROMPT_SUGGESTIONS = [
+  'Make me sound like an AI robotics founder with a Founder frame',
+  'Sharpen my bio for distributed systems & Builder frame',
+  'Position me as a research mentor open to collaborations',
+  'Give me a sleek minimalist tone with a Cronium Core frame',
+];
+
+const AvatarFrameOverlay: React.FC<{
+  frameId: ProfileAvatarFrameId;
+  uid: string;
+}> = ({ frameId, uid }) => {
+  if (frameId === 'none') return null;
+  const frame = PROFILE_AVATAR_FRAMES.find((f) => f.id === frameId);
+  if (!frame) return null;
+  const gradId = `avatarFrameGrad-${uid}-${frame.id}`;
+  const arcPathId = `avatarFrameArc-${uid}-${frame.id}`;
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      className="absolute inset-0 w-full h-full pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={frame.gradientStart} />
+          <stop offset="100%" stopColor={frame.gradientEnd} />
+        </linearGradient>
+        <path id={arcPathId} d="M 10,64 A 42.5,42.5 0 0 0 90,64" fill="none" />
+      </defs>
+      <circle
+        cx="50"
+        cy="50"
+        r="47.5"
+        fill="none"
+        stroke={`url(#${gradId})`}
+        strokeWidth="4.2"
+      />
+      <path
+        d="M 7,61 A 44.5,44.5 0 0 0 93,61"
+        fill="none"
+        stroke={`url(#${gradId})`}
+        strokeWidth="15"
+        strokeLinecap="round"
+        strokeOpacity="0.93"
+      />
+      <text
+        fill="#FFFFFF"
+        fontSize="8.4"
+        fontWeight="800"
+        letterSpacing="0.7"
+        dy="2.8"
+      >
+        <textPath href={`#${arcPathId}`} startOffset="50%" textAnchor="middle">
+          {frame.arcLabel}
+        </textPath>
+      </text>
+    </svg>
+  );
+};
+
 const sessionProfileStore: {
   coverUrl: string;
+  customUploadedCoverUrl: string | null;
+  avatarUrl: string;
+  avatarFrame: ProfileAvatarFrameId;
   userName: string;
   userTitle: string;
   userBio: string;
@@ -212,6 +363,9 @@ const sessionProfileStore: {
   deletedPostIds: Set<string>;
 } = {
   coverUrl: CURATED_COVER_BACKGROUNDS[0].url,
+  customUploadedCoverUrl: null,
+  avatarUrl: CURRENT_USER.avatar,
+  avatarFrame: 'none',
   userName: CURRENT_USER.name,
   userTitle: CURRENT_USER.customStatus || '',
   userBio: CURRENT_USER.bio || '',
@@ -226,10 +380,30 @@ const sessionProfileStore: {
   deletedPostIds: new Set<string>(),
 };
 
+export function resetSessionProfileStore(): void {
+  sessionProfileStore.coverUrl = CURATED_COVER_BACKGROUNDS[0].url;
+  sessionProfileStore.customUploadedCoverUrl = null;
+  sessionProfileStore.avatarUrl = CURRENT_USER.avatar;
+  sessionProfileStore.avatarFrame = 'none';
+  sessionProfileStore.userName = CURRENT_USER.name;
+  sessionProfileStore.userTitle = CURRENT_USER.customStatus || '';
+  sessionProfileStore.userBio = CURRENT_USER.bio || '';
+  sessionProfileStore.userOrganization = DEFAULT_ORGANIZATION;
+  sessionProfileStore.workEmail = DEFAULT_WORK_EMAIL;
+  sessionProfileStore.linkedinUrl = DEFAULT_LINKEDIN_URL;
+  sessionProfileStore.githubUrl = DEFAULT_GITHUB_URL;
+  sessionProfileStore.socialLinks = [];
+  sessionProfileStore.achievements = INITIAL_ACHIEVEMENTS;
+  sessionProfileStore.achievementMetrics = DEFAULT_ACHIEVEMENT_METRICS;
+  sessionProfileStore.profileMetricsOverride = {};
+  sessionProfileStore.deletedPostIds = new Set<string>();
+}
+
 interface ProfileScreenProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
   onLockApp: () => void;
+  onSignOut?: () => void;
   onOpenDeviceSync: () => void;
   isOfflineMode: boolean;
   onToggleOfflineMode: () => void;
@@ -249,6 +423,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   darkMode,
   onToggleDarkMode,
   onLockApp,
+  onSignOut,
   onOpenDeviceSync,
   isOfflineMode,
   onToggleOfflineMode,
@@ -278,6 +453,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [selectedAchievement, setSelectedAchievement] = useState<AchievementItem | null>(null);
   const [metricToast, setMetricToast] = useState<string | null>(null);
   const [networkSheetTab, setNetworkSheetTab] = useState<'communities' | 'connections' | null>(null);
+  const [selectedConnectionProfile, setSelectedConnectionProfile] = useState<MemberProfileDetail | null>(null);
   const achievementsSectionRef = useRef<HTMLDivElement>(null);
   const [showAllPostsScreen, setShowAllPostsScreen] = useState(false);
   const [targetPostId, setTargetPostId] = useState<string | null>(null);
@@ -319,9 +495,24 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     return () => clearTimeout(t);
   }, [metricToast]);
 
-  // Professional Cover Background state (session-only; resets on refresh/update)
+  // Professional Cover Background & Avatar/Frame state (session-only; resets on refresh/update)
   const [coverUrl, setCoverUrl] = useState<string>(() => sessionProfileStore.coverUrl);
+  const [customUploadedCoverUrl, setCustomUploadedCoverUrl] = useState<string | null>(
+    () => sessionProfileStore.customUploadedCoverUrl
+  );
   const [showCoverModal, setShowCoverModal] = useState(false);
+  const coverFileInputRef = useRef<HTMLInputElement>(null);
+
+  const [avatarUrl, setAvatarUrl] = useState<string>(() => sessionProfileStore.avatarUrl);
+  const [avatarFrame, setAvatarFrame] = useState<ProfileAvatarFrameId>(
+    () => sessionProfileStore.avatarFrame
+  );
+  const [showAvatarModal, setShowAvatarModal] = useState(false);
+  const [draftAvatarUrl, setDraftAvatarUrl] = useState<string>(() => sessionProfileStore.avatarUrl);
+  const [draftAvatarFrame, setDraftAvatarFrame] = useState<ProfileAvatarFrameId>(
+    () => sessionProfileStore.avatarFrame
+  );
+  const avatarFileInputRef = useRef<HTMLInputElement>(null);
 
   // Dynamic Brand Level Status state (Mobile Legends-inspired tier structure)
   const [showBrandLevelModal, setShowBrandLevelModal] = useState(false);
@@ -334,6 +525,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [editBioText, setEditBioText] = useState('');
   const [editInstitutionPrimary, setEditInstitutionPrimary] = useState('');
   const [editInstitutionSecondary, setEditInstitutionSecondary] = useState('');
+  const [aiProfilePrompt, setAiProfilePrompt] = useState('');
+  const [isAiEditingProfile, setIsAiEditingProfile] = useState(false);
+  const [aiEditSummary, setAiEditSummary] = useState<string | null>(null);
+  const [aiEditError, setAiEditError] = useState<string | null>(null);
+  const [aiDraftUpdates, setAiDraftUpdates] = useState<{
+    displayName?: string;
+    roleTitle?: string;
+    bio?: string;
+    primaryInstitution?: string;
+    secondaryInstitution?: string;
+    coverUrl?: string;
+  } | null>(null);
   const [showEditIdentityModal, setShowEditIdentityModal] = useState(false);
   const [showEditAchievementsModal, setShowEditAchievementsModal] = useState(false);
   const [editingAchievementId, setEditingAchievementId] = useState<string | null>(null);
@@ -372,38 +575,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<{ missionId?: string }>).detail;
       if (detail?.missionId !== 'task_profile_complete') return;
-      const progress = gamificationService.getActivityProgress();
-      const profileDetailsDone =
-        progress.profileBioSaved &&
-        progress.profileTitleSaved &&
-        progress.profileOrgSaved &&
-        progress.profileEmailSaved &&
-        progress.profileSocialLinksCount >= 2;
-      if (profileDetailsDone && !progress.profileAchievementSaved) {
-        setEditingAchievementId(null);
-        setShowEditAchievementsModal(true);
-        setMetricToast('Add or save 1 achievement to complete the mission!');
-      } else {
-        const orgParts = userOrganization
-          .split('•')
-          .map((p) => p.trim())
-          .filter(Boolean);
-        setEditDisplayName(userName);
-        setEditRoleTitle(userTitle);
-        setEditBioText(userBio);
-        setEditInstitutionPrimary(orgParts[0] || '');
-        setEditInstitutionSecondary(orgParts.slice(1).join(' • ') || '');
-        setIsEditing(true);
-        const scroller = document.querySelector('[data-tab-scroller="profile"]');
-        if (scroller) scroller.scrollTo({ top: 0, behavior: 'smooth' });
-        setMetricToast(
-          'Add your bio, Title, organization, 1 email, 2 social links, then Save!'
-        );
-      }
+      const orgParts = userOrganization
+        .split('•')
+        .map((p) => p.trim())
+        .filter(Boolean);
+      setEditDisplayName(userName);
+      setEditRoleTitle(userTitle);
+      setEditBioText(userBio);
+      setEditInstitutionPrimary(orgParts[0] || '');
+      setEditInstitutionSecondary(orgParts.slice(1).join(' • ') || '');
+      setIsEditing(true);
+      setMetricToast(
+        'Update your bio, title, organization, email & social links, then Save!'
+      );
     };
     window.addEventListener('cronium:mission-action', handler);
     return () => window.removeEventListener('cronium:mission-action', handler);
-  }, [userName, userTitle, userBio, userOrganization, workEmail, linkedinUrl, githubUrl]);
+  }, [userName, userTitle, userBio, userOrganization]);
 
   const handleOpenEditProfileSheet = () => {
     const orgParts = userOrganization
@@ -416,6 +604,112 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     setEditInstitutionPrimary(orgParts[0] || '');
     setEditInstitutionSecondary(orgParts.slice(1).join(' • ') || '');
     setIsEditing(true);
+  };
+
+  const handleRunAiProfileEdit = async (customPrompt?: string) => {
+    const promptToSend = (customPrompt ?? aiProfilePrompt).trim();
+    if (!promptToSend || isAiEditingProfile) return;
+
+    setIsAiEditingProfile(true);
+    setAiEditError(null);
+    setAiEditSummary(null);
+
+    try {
+      const orgParts = userOrganization
+        .split('•')
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const activeCover = aiDraftUpdates?.coverUrl || coverUrl;
+      const currentCoverObj = CURATED_COVER_BACKGROUNDS.find((bg) => bg.url === activeCover);
+      const response = await fetch('/api/ai/edit-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: promptToSend,
+          currentProfile: {
+            displayName: aiDraftUpdates?.displayName || userName,
+            roleTitle: aiDraftUpdates?.roleTitle || userTitle,
+            bio: aiDraftUpdates?.bio || userBio,
+            primaryInstitution: aiDraftUpdates?.primaryInstitution ?? (orgParts[0] || ''),
+            secondaryInstitution:
+              aiDraftUpdates?.secondaryInstitution ?? (orgParts.slice(1).join(' • ') || ''),
+            avatarFrame: draftAvatarFrame,
+            coverId: currentCoverObj?.id || '',
+            availableFrames: PROFILE_AVATAR_FRAMES.map((f) => ({
+              id: f.id,
+              name: f.name,
+              subtitle: f.subtitle,
+            })),
+            availableCovers: CURATED_COVER_BACKGROUNDS.map((c) => ({
+              id: c.id,
+              name: c.name,
+              tag: c.tag,
+            })),
+          },
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setAiEditError(
+          typeof data?.error === 'string'
+            ? data.error
+            : 'Unable to run AI profile customization right now.'
+        );
+        return;
+      }
+
+      const nextDraft: {
+        displayName?: string;
+        roleTitle?: string;
+        bio?: string;
+        primaryInstitution?: string;
+        secondaryInstitution?: string;
+        coverUrl?: string;
+      } = { ...(aiDraftUpdates || {}) };
+
+      if (typeof data.displayName === 'string' && data.displayName.trim()) {
+        nextDraft.displayName = data.displayName.trim();
+      }
+      if (typeof data.roleTitle === 'string' && data.roleTitle.trim()) {
+        nextDraft.roleTitle = data.roleTitle.trim();
+      }
+      if (typeof data.bio === 'string' && data.bio.trim()) {
+        nextDraft.bio = data.bio.trim();
+      }
+      if (typeof data.primaryInstitution === 'string' && data.primaryInstitution.trim()) {
+        nextDraft.primaryInstitution = data.primaryInstitution.trim();
+      }
+      if (typeof data.secondaryInstitution === 'string' && data.secondaryInstitution.trim()) {
+        nextDraft.secondaryInstitution = data.secondaryInstitution.trim();
+      }
+      if (
+        typeof data.recommendedFrameId === 'string' &&
+        PROFILE_AVATAR_FRAMES.some((f) => f.id === data.recommendedFrameId)
+      ) {
+        setDraftAvatarFrame(data.recommendedFrameId as ProfileAvatarFrameId);
+      }
+      if (typeof data.recommendedCoverId === 'string' && data.recommendedCoverId.trim()) {
+        const matchedCover = CURATED_COVER_BACKGROUNDS.find(
+          (bg) => bg.id === data.recommendedCoverId.trim()
+        );
+        if (matchedCover) {
+          nextDraft.coverUrl = matchedCover.url;
+        }
+      }
+
+      setAiDraftUpdates(Object.keys(nextDraft).length > 0 ? nextDraft : null);
+      setAiEditSummary(
+        typeof data.summary === 'string' && data.summary.trim()
+          ? data.summary.trim()
+          : 'Profile & frame customized from your prompt. Review below and tap Save.'
+      );
+      notificationService.playSentChime();
+    } catch {
+      setAiEditError('Could not connect to AI profile customizer. Please try again.');
+    } finally {
+      setIsAiEditingProfile(false);
+    }
   };
 
   const handleSaveInlineProfile = () => {
@@ -448,23 +742,35 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       githubUrl: cleanedGithub,
       socialLinks,
     });
-    const unlockedProfileMission = gamificationService.recordProfileUpdate({
+    const wasProfileMissionReady = gamificationService.isMissionReady('task_profile_complete');
+    gamificationService.recordProfileUpdate({
       bio: nextBio,
       title: nextTitle,
       organization: nextOrganization,
       email: cleanedEmail,
       socialLinksCount: countProfileSocialLinks(cleanedLinkedin, cleanedGithub, socialLinks),
     });
-    const progress = gamificationService.getActivityProgress();
+    // Persist achievements as part of profile editing so users don't get prompted with Edit Key Achievements afterward
+    if (achievements.length > 0) {
+      sessionProfileStore.achievements = achievements;
+      sessionProfileStore.achievementMetrics = achievementMetrics;
+      gamificationService.recordAchievementSaved();
+    }
+    const unlockedProfileMission =
+      !wasProfileMissionReady && gamificationService.isMissionReady('task_profile_complete');
+
+    const scroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
+    const preservedScrollTop = scroller ? scroller.scrollTop : null;
+
     setIsEditing(false);
-    const profileDetailsDone =
-      progress.profileBioSaved &&
-      progress.profileTitleSaved &&
-      progress.profileOrgSaved &&
-      progress.profileEmailSaved &&
-      progress.profileSocialLinksCount >= 2;
+    if (preservedScrollTop !== null) {
+      requestAnimationFrame(() => {
+        const activeScroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
+        if (activeScroller) activeScroller.scrollTop = preservedScrollTop;
+      });
+    }
     if (unlockedProfileMission || gamificationService.isMissionReady('task_profile_complete')) {
-      setMetricToast('Profile completed · Tap Claim +1 Slot in Earn Servers!');
+      setMetricToast('Profile saved · Tap Claim +1 Slot in Earn Servers!');
       notificationService.playSentChime();
       if (unlockedProfileMission) {
         notificationService.notify(
@@ -472,21 +778,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           'You completed "Complete Your Profile". Tap Claim +1 Slot in Earn Servers!'
         );
       }
-      window.setTimeout(() => {
-        document.getElementById('gamification-dashboard')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
-      }, 150);
-    } else if (profileDetailsDone && !progress.profileAchievementSaved) {
-      setMetricToast(
-        'Profile details saved! Now save 1 achievement to unlock Claim +1 Slot.'
-      );
-      setEditingAchievementId(null);
-      setShowEditAchievementsModal(true);
     } else {
-      const status = gamificationService.getMissionStatus('task_profile_complete');
-      setMetricToast(`Profile saved · ${status.progressText}`);
+      setMetricToast('Profile saved');
+      notificationService.playSentChime();
     }
   };
 
@@ -528,6 +822,107 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     sessionProfileStore.coverUrl = url;
     setCoverUrl(url);
     setShowCoverModal(false);
+    notificationService.playSentChime();
+  };
+
+  const handleUploadCoverFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+      sessionProfileStore.customUploadedCoverUrl = result;
+      setCustomUploadedCoverUrl(result);
+      sessionProfileStore.coverUrl = result;
+      setCoverUrl(result);
+      setShowCoverModal(false);
+      setMetricToast('Custom cover background uploaded');
+      notificationService.playSentChime();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleOpenAvatarModal = () => {
+    setDraftAvatarUrl(avatarUrl);
+    setDraftAvatarFrame(avatarFrame);
+    setAiProfilePrompt('');
+    setAiEditSummary(null);
+    setAiEditError(null);
+    setAiDraftUpdates(null);
+    setShowAvatarModal(true);
+  };
+
+  const handleUploadAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+      setDraftAvatarUrl(result);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleSaveAvatarAndFrame = () => {
+    sessionProfileStore.avatarUrl = draftAvatarUrl;
+    sessionProfileStore.avatarFrame = draftAvatarFrame;
+    CURRENT_USER.avatar = draftAvatarUrl;
+    setAvatarUrl(draftAvatarUrl);
+    setAvatarFrame(draftAvatarFrame);
+
+    let appliedAiProfileChanges = false;
+    if (aiDraftUpdates) {
+      if (aiDraftUpdates.displayName) {
+        setUserName(aiDraftUpdates.displayName);
+        sessionProfileStore.userName = aiDraftUpdates.displayName;
+        appliedAiProfileChanges = true;
+      }
+      if (aiDraftUpdates.roleTitle) {
+        setUserTitle(aiDraftUpdates.roleTitle);
+        sessionProfileStore.userTitle = aiDraftUpdates.roleTitle;
+        appliedAiProfileChanges = true;
+      }
+      if (aiDraftUpdates.bio) {
+        setUserBio(aiDraftUpdates.bio);
+        sessionProfileStore.userBio = aiDraftUpdates.bio;
+        appliedAiProfileChanges = true;
+      }
+      const nextOrgParts = [
+        aiDraftUpdates.primaryInstitution,
+        aiDraftUpdates.secondaryInstitution,
+      ].filter((p): p is string => Boolean(p && p.trim()));
+      if (nextOrgParts.length > 0) {
+        const nextOrg = nextOrgParts.join(' • ');
+        setUserOrganization(nextOrg);
+        sessionProfileStore.userOrganization = nextOrg;
+        appliedAiProfileChanges = true;
+      }
+      if (aiDraftUpdates.coverUrl && aiDraftUpdates.coverUrl !== coverUrl) {
+        setCoverUrl(aiDraftUpdates.coverUrl);
+        sessionProfileStore.coverUrl = aiDraftUpdates.coverUrl;
+        appliedAiProfileChanges = true;
+      }
+    }
+
+    setJenniesPosts((prev) =>
+      prev.map((post) =>
+        post.authorId === CURRENT_USER.id || post.authorId === 'user_jennies'
+          ? { ...post, authorAvatar: draftAvatarUrl }
+          : post
+      )
+    );
+    setShowAvatarModal(false);
+    setMetricToast(
+      appliedAiProfileChanges
+        ? 'Photo, frame & AI profile customizations saved'
+        : draftAvatarFrame === 'none'
+        ? 'Profile photo updated'
+        : 'Profile photo & frame updated'
+    );
     notificationService.playSentChime();
   };
 
@@ -598,14 +993,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         'Mission Ready to Claim!',
         'You completed "Complete Your Profile". Tap Claim +1 Slot in Earn Servers!'
       );
-      if (!options?.silent) {
-        window.setTimeout(() => {
-          document.getElementById('gamification-dashboard')?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center',
-          });
-        }, 180);
-      }
     } else if (!options?.silent) {
       setMetricToast('Key achievements updated');
       notificationService.playSentChime();
@@ -649,7 +1036,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       className="flex flex-col flex-1 h-full min-h-0 bg-[#F8FAFC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto"
     >
       {/* Full-Bleed Architectural Cover Banner matching reference design */}
-      <div className="relative w-full h-[186px] sm:h-[196px] bg-slate-900 overflow-hidden shrink-0 group">
+      <div
+        onClick={() => setShowCoverModal(true)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setShowCoverModal(true);
+          }
+        }}
+        title="Click to edit background image"
+        aria-label="Edit profile cover background"
+        className="relative w-full h-[186px] sm:h-[196px] bg-slate-900 overflow-hidden shrink-0 group cursor-pointer focus:outline-hidden"
+      >
         <img
           src={coverUrl}
           alt="Executive Profile Background"
@@ -662,7 +1062,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         {/* Floating Top-Left Back Button */}
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
+            e.stopPropagation();
             if (onBack) {
               onBack();
             } else {
@@ -681,7 +1082,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <div className="absolute right-4 top-11 z-20 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setShowCoverModal(true)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setShowCoverModal(true);
+            }}
             className="w-9 h-9 rounded-full bg-slate-700/65 hover:bg-slate-800/85 backdrop-blur-md text-white flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
             title="Change cover photo"
             aria-label="Change cover photo"
@@ -691,7 +1095,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setActiveSettingsSection(null);
               setShowSettingsMenu(true);
             }}
@@ -710,13 +1115,25 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           {/* Avatar + Right Action Pills */}
           <div className="flex items-start justify-between gap-3">
             <div className="relative -mt-[46px] z-20 shrink-0">
-              <img
-                src={CURRENT_USER.avatar}
-                alt={userName}
-                className="w-[92px] h-[92px] rounded-full object-cover object-top border-[4px] border-white dark:border-slate-900 shadow-md bg-slate-100 dark:bg-slate-800"
-              />
+              <button
+                type="button"
+                onClick={handleOpenAvatarModal}
+                className="relative block w-[92px] h-[92px] rounded-full overflow-hidden border-[4px] border-white dark:border-slate-900 shadow-md bg-slate-100 dark:bg-slate-800 cursor-pointer group focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                title="Change professional photo or add a frame"
+                aria-label="Change professional photo or add a frame"
+              >
+                <img
+                  src={avatarUrl}
+                  alt={userName}
+                  className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
+                />
+                <AvatarFrameOverlay frameId={avatarFrame} uid="hero" />
+                <span className="absolute inset-0 bg-slate-950/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                  <Camera className="w-5 h-5 text-white drop-shadow-xs" />
+                </span>
+              </button>
               <span
-                className="absolute bottom-0.5 right-0.5 w-[18px] h-[18px] bg-[#10B981] rounded-full border-[3px] border-white dark:border-slate-900 shadow-2xs"
+                className="absolute bottom-0.5 right-0.5 w-[18px] h-[18px] bg-[#10B981] rounded-full border-[3px] border-white dark:border-slate-900 shadow-2xs pointer-events-none"
                 title="Online & Verified on Cronium Mesh"
               />
             </div>
@@ -835,7 +1252,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
 
           {/* Monochrome 3-Column Metrics Summary Card */}
-          <div className="mt-4 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 py-3 px-2">
+          <div className="mt-4 -mx-3 rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 py-3 px-1">
             <div className="grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-slate-700/80 text-center">
               <button
                 type="button"
@@ -899,7 +1316,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
       </div>
 
-      <div className="px-3.5 sm:px-4 pt-4 pb-6 space-y-4 max-w-lg mx-auto w-full text-left">
+      <div className="px-2 pt-4 pb-6 space-y-4 max-w-lg mx-auto w-full text-left">
         {/* Profile Visibility & Boost Card (Matching attached design) */}
         {(() => {
           const multiplierFactor =
@@ -950,13 +1367,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setShowImpressionsModal(true);
                 }
               }}
-              className="w-full p-4 rounded-[24px] bg-white dark:bg-slate-900 border border-[#E5DCFF] dark:border-slate-800 shadow-[0_6px_24px_rgba(108,59,245,0.08)] hover:border-[#C4B5FD] dark:hover:border-violet-700/70 transition-all cursor-pointer text-left"
+              className="w-full px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-[#E0D9FF] dark:border-slate-800 shadow-[0_6px_24px_rgba(91,53,248,0.08)] hover:border-[#C4B5FD] dark:hover:border-indigo-700/70 transition-all cursor-pointer text-left"
               title="Open Boost & Viewer Insights"
             >
               {/* Top Row: Icon + Title + 7d/30d Toggle */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-[#F3EFFF] dark:bg-violet-950/70 text-[#6C3BF5] dark:text-violet-400 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] flex items-center justify-center shrink-0">
                     <Eye className="w-[18px] h-[18px] stroke-[2]" />
                   </div>
                   <span className="text-[15px] font-bold text-slate-950 dark:text-white tracking-tight truncate">
@@ -1006,7 +1423,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     </span>
                   </div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F3EFFF] dark:bg-violet-950/70 text-[#6C3BF5] dark:text-violet-300 text-[11.5px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] text-[11.5px] font-bold">
                       <Zap className="w-3 h-3 fill-current" />
                       <span>{tierLabel}</span>
                     </span>
@@ -1016,7 +1433,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </div>
                 </div>
 
-                {/* Violet Area Sparkline Chart */}
+                {/* Area Sparkline Chart matching Explore Servers / Go to Prompts #5B35F8 */}
                 <div className="w-[132px] h-[56px] shrink-0">
                   <svg
                     viewBox="0 0 134 56"
@@ -1025,8 +1442,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   >
                     <defs>
                       <linearGradient id="profileVisSparkGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#6C3BF5" stopOpacity="0.24" />
-                        <stop offset="100%" stopColor="#6C3BF5" stopOpacity="0" />
+                        <stop offset="0%" stopColor="#5B35F8" stopOpacity="0.24" />
+                        <stop offset="100%" stopColor="#5B35F8" stopOpacity="0" />
                       </linearGradient>
                     </defs>
                     <line
@@ -1043,7 +1460,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     <polyline
                       points={polylinePath}
                       fill="none"
-                      stroke="#6C3BF5"
+                      stroke="#5B35F8"
                       strokeWidth="2.4"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1056,8 +1473,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                           cx={pt.x}
                           cy={pt.y}
                           r={isLast ? 4.2 : 2.7}
-                          fill={isLast ? '#6C3BF5' : '#FFFFFF'}
-                          stroke="#6C3BF5"
+                          fill={isLast ? '#5B35F8' : '#FFFFFF'}
+                          stroke="#5B35F8"
                           strokeWidth={isLast ? 1.5 : 2}
                         />
                       );
@@ -1086,7 +1503,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </span>
                 </div>
 
-                <span className="text-[12px] font-semibold text-[#6C3BF5] dark:text-violet-400 shrink-0 whitespace-nowrap">
+                <span className="text-[12px] font-semibold text-[#5B35F8] dark:text-[#818CF8] shrink-0 whitespace-nowrap">
                   Insights &amp; Boost →
                 </span>
               </div>
@@ -1095,10 +1512,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         })()}
 
         {/* Section 1: Professional Identity & Credentials */}
-        <div className="px-4 py-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
+        <div className="px-[11px] py-4 rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-[#F3EFFF] dark:bg-violet-950/70 text-[#6C3BF5] dark:text-violet-400 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#F2EFFF] dark:bg-indigo-950/70 text-[#5B35F8] dark:text-[#818CF8] flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5" />
               </div>
               <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider truncate">
@@ -1301,10 +1718,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <div
           ref={achievementsSectionRef}
           id="achievements-section"
-          className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden scroll-mt-4"
+          className="rounded-[22px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_2px_10px_rgba(15,23,42,0.03)] overflow-hidden scroll-mt-4"
         >
           {/* Card Header */}
-          <div className="px-4 py-4 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
+          <div className="px-[11px] py-4 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <Trophy className="w-5 h-5" />
@@ -1357,7 +1774,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </div>
 
           {/* Clean Hairline-Separated Honors List */}
-          <div className="divide-y divide-slate-100 dark:divide-slate-800 px-4">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 px-[11px]">
             {(showAllAchievements ? achievements : achievements.slice(0, 2)).map((item, index) => (
               <button
                 key={item.id || index}
@@ -1512,11 +1929,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <div className="rounded-2xl bg-[#F8FAFC] dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 px-3.5 py-3 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative shrink-0">
-                        <img
-                          src={CURRENT_USER.avatar}
-                          alt={userName}
-                          className="w-11 h-11 rounded-full object-cover border border-slate-200/80 dark:border-slate-700"
-                        />
+                        <div className="relative w-11 h-11 rounded-full overflow-hidden border border-slate-200/80 dark:border-slate-700">
+                          <img
+                            src={avatarUrl}
+                            alt={userName}
+                            className="w-full h-full object-cover object-top"
+                          />
+                          <AvatarFrameOverlay frameId={avatarFrame} uid="settings" />
+                        </div>
                         <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900" />
                       </div>
                       <div className="min-w-0">
@@ -1603,12 +2023,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                             </span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold whitespace-nowrap">
-                            3 Synced
-                          </span>
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                        </div>
+                        <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                       </button>
 
                       {/* 3. Offline Mesh Vault */}
@@ -1700,7 +2115,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       onClick={() => {
                         setShowSettingsMenu(false);
                         setActiveSettingsSection(null);
-                        onLockApp();
+                        if (onSignOut) {
+                          onSignOut();
+                        } else {
+                          window.location.reload();
+                        }
                       }}
                       className="px-4 py-1.5 rounded-xl text-[13.5px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
                     >
@@ -2171,7 +2590,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         onClose={() => setShowQrModal(false)}
         name={userName}
         username="@jennies"
-        avatar={CURRENT_USER.avatar}
+        avatar={avatarUrl}
         title={userTitle}
         status="online"
         meshKey="0x7F9B · 48C2 · E390 · 812F"
@@ -2191,40 +2610,125 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         initialPlanTab={planModalTargetTab}
       />
 
-      {/* Professional Cover Background Selector Modal */}
+      {/* Professional Cover Background Selector Modal (Expanded Screen Size) */}
       {showCoverModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-[28px] p-5 shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left relative overflow-hidden">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-                  <Camera className="w-4 h-4" />
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setShowCoverModal(false)}
+        >
+          <div
+            className="w-full max-w-lg h-[90dvh] sm:h-[86dvh] bg-white dark:bg-slate-900 rounded-t-[30px] sm:rounded-[30px] shadow-2xl border border-slate-200/80 dark:border-slate-800 text-left relative overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              ref={coverFileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleUploadCoverFile}
+              className="hidden"
+            />
+
+            {/* Drag Handle */}
+            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div className="px-5 pt-1.5 pb-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <Camera className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
+                <div className="min-w-0">
+                  <h3 className="text-[17px] font-bold text-slate-900 dark:text-white font-display leading-tight">
                     Profile Cover Background
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Select a verified professional executive backdrop
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    Upload your own image or pick a verified backdrop
                   </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setShowCoverModal(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl"
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label="Close Profile Cover Background"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 stroke-[2.2]" />
               </button>
             </div>
 
-            <div className="py-3 space-y-2.5 max-h-[60vh] overflow-y-auto">
+            <div className="px-5 py-4 space-y-3 flex-1 min-h-0 overflow-y-auto">
+              {/* Current Cover Live Preview */}
+              <div className="relative w-full h-36 sm:h-40 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800 bg-slate-900 shadow-xs">
+                <img
+                  src={coverUrl}
+                  alt="Current Profile Cover Preview"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute left-3.5 bottom-3 text-[11px] font-bold uppercase tracking-wider text-white/95 bg-slate-950/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/15">
+                  Current Background
+                </span>
+              </div>
+
+              {/* Upload Custom Background Image */}
+              <button
+                type="button"
+                onClick={() => coverFileInputRef.current?.click()}
+                className="w-full p-3.5 rounded-2xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-all cursor-pointer flex items-center gap-3.5 text-left group active:scale-[0.99]"
+              >
+                <div className="w-20 h-14 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/80 dark:border-indigo-800/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                  <Upload className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <span className="text-sm font-bold text-indigo-700 dark:text-indigo-300 block truncate">
+                    Upload Background Image
+                  </span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
+                    Choose a JPG, PNG, or WebP from your device
+                  </span>
+                </div>
+              </button>
+
+              {/* Previously Uploaded Custom Background */}
+              {customUploadedCoverUrl && (
+                <div
+                  onClick={() => handleSelectCover(customUploadedCoverUrl)}
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3.5 ${
+                    coverUrl === customUploadedCoverUrl
+                      ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 shadow-xs'
+                      : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                  }`}
+                >
+                  <img
+                    src={customUploadedCoverUrl}
+                    alt="Uploaded Background"
+                    className="w-20 h-14 rounded-xl object-cover shrink-0 shadow-2xs"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                        Your Uploaded Background
+                      </span>
+                      {coverUrl === customUploadedCoverUrl && (
+                        <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      )}
+                    </div>
+                    <span className="text-xs text-indigo-600 dark:text-indigo-400 font-semibold block mt-0.5">
+                      Custom Upload
+                    </span>
+                  </div>
+                </div>
+              )}
+
               {CURATED_COVER_BACKGROUNDS.map((bg) => {
                 const isSelected = coverUrl === bg.url;
                 return (
                   <div
                     key={bg.id}
                     onClick={() => handleSelectCover(bg.url)}
-                    className={`p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 ${
+                    className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center gap-3.5 ${
                       isSelected
                         ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-950/50 shadow-xs'
                         : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
@@ -2233,18 +2737,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     <img
                       src={bg.url}
                       alt={bg.name}
-                      className="w-16 h-12 rounded-xl object-cover shrink-0 shadow-2xs"
+                      className="w-20 h-14 rounded-xl object-cover shrink-0 shadow-2xs"
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
                           {bg.name}
                         </span>
                         {isSelected && (
-                          <CheckCircle2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                          <CheckCircle2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 block mt-0.5">
+                      <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5">
                         {bg.tag}
                       </span>
                     </div>
@@ -2253,12 +2757,245 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               })}
             </div>
 
-            <button
-              onClick={() => setShowCoverModal(false)}
-              className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
+            <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowCoverModal(false)}
+                className="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Professional Photo, Frames & AI Profile Customizer Bottom-Sheet Modal (Edit Profile Screen Style) */}
+      {showAvatarModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          onClick={() => setShowAvatarModal(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden text-left flex flex-col max-h-[88dvh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <input
+              ref={avatarFileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleUploadAvatarFile}
+              className="hidden"
+            />
+
+            {/* Drag Handle */}
+            <div className="flex justify-center pt-2.5 pb-1 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            {/* Header (Matching Edit Profile Screen) */}
+            <div className="px-5 pt-1 pb-3.5 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+              <div>
+                <h3 className="text-[18px] font-bold text-slate-950 dark:text-white tracking-tight leading-tight">
+                  Professional Photo &amp; Frames
+                </h3>
+                <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Upload a new photo, choose a frame, or customize with AI
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAvatarModal(false)}
+                className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label="Close Professional Photo & Frames"
+              >
+                <X className="w-4 h-4 stroke-[2.2]" />
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="px-5 py-4 space-y-4 overflow-y-auto flex-1 min-h-0">
+              {/* Live Circular Preview + Upload Actions */}
+              <div className="pb-4 flex flex-col items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+                <div className="relative w-28 h-28 rounded-full overflow-hidden border-[4px] border-slate-100 dark:border-slate-800 shadow-lg bg-slate-100 dark:bg-slate-800">
+                  <img
+                    src={draftAvatarUrl}
+                    alt={userName}
+                    className="w-full h-full object-cover object-top"
+                  />
+                  <AvatarFrameOverlay frameId={draftAvatarFrame} uid="preview" />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => avatarFileInputRef.current?.click()}
+                    className="px-4 py-2 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Upload New Photo</span>
+                  </button>
+                  {draftAvatarUrl !== INITIAL_DEFAULT_AVATAR && (
+                    <button
+                      type="button"
+                      onClick={() => setDraftAvatarUrl(INITIAL_DEFAULT_AVATAR)}
+                      className="px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                      title="Reset to default portrait"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* AI-Powered Profile Customizer (Moved from Edit Profile, replacing AI Frame Picker) */}
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#F4F0FF] via-[#EEF2FF] to-[#F0F9FF] dark:from-indigo-950/60 dark:via-violet-950/40 dark:to-slate-900 border border-indigo-200/80 dark:border-indigo-800/60 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#6C3BF5] to-[#4F46E5] text-white flex items-center justify-center shadow-2xs shrink-0">
+                      <Sparkles className="w-3.5 h-3.5" />
+                    </div>
+                    <span className="text-[12.5px] font-bold text-slate-900 dark:text-white">
+                      AI Profile Customizer
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
+                    Prompt-powered
+                  </span>
+                </div>
+
+                <textarea
+                  rows={2}
+                  value={aiProfilePrompt}
+                  onChange={(e) => setAiProfilePrompt(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleRunAiProfileEdit();
+                    }
+                  }}
+                  placeholder="Describe how you want to customize your profile (role, tone, bio, frame, or backdrop)..."
+                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-indigo-200/90 dark:border-indigo-800/80 text-[12.5px] text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#6C2CF6] transition-colors resize-none leading-snug"
+                />
+
+                {/* Quick Prompt Ideas */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                  {AI_PROFILE_PROMPT_SUGGESTIONS.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        setAiProfilePrompt(suggestion);
+                        handleRunAiProfileEdit(suggestion);
+                      }}
+                      disabled={isAiEditingProfile}
+                      className="px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-800/90 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 border border-indigo-200/70 dark:border-indigo-800/70 text-[10.5px] font-medium text-indigo-700 dark:text-indigo-300 whitespace-nowrap shrink-0 cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleRunAiProfileEdit()}
+                  disabled={isAiEditingProfile || !aiProfilePrompt.trim()}
+                  className="w-full py-2 px-3.5 rounded-xl bg-gradient-to-r from-[#6C3BF5] to-[#4F46E5] hover:from-[#5B2BE0] hover:to-[#4338CA] disabled:opacity-50 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+                >
+                  {isAiEditingProfile ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Customizing profile...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 className="w-3.5 h-3.5" />
+                      <span>Customize with AI</span>
+                    </>
+                  )}
+                </button>
+
+                {aiEditSummary && (
+                  <div className="px-2.5 py-2 rounded-xl bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-800/70 text-[11px] font-medium text-emerald-800 dark:text-emerald-200 space-y-1">
+                    <div className="flex items-start gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{aiEditSummary}</span>
+                    </div>
+                    {aiDraftUpdates?.roleTitle && (
+                      <p className="text-[10.5px] text-emerald-700/90 dark:text-emerald-300/90 pl-5 truncate">
+                        Role: {aiDraftUpdates.roleTitle}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {aiEditError && (
+                  <div className="px-2.5 py-2 rounded-xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200/80 dark:border-rose-800/70 text-[11px] font-medium text-rose-700 dark:text-rose-300">
+                    {aiEditError}
+                  </div>
+                )}
+              </div>
+
+              {/* Visual Cronium Frame Previews */}
+              <div className="space-y-2">
+                {PROFILE_AVATAR_FRAMES.map((frame) => {
+                  const isSelected = draftAvatarFrame === frame.id;
+                  return (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      onClick={() => setDraftAvatarFrame(frame.id)}
+                      className={`w-full p-2.5 rounded-2xl border transition-all cursor-pointer flex items-center gap-3 text-left ${
+                        isSelected
+                          ? 'border-[#6C2CF6] bg-[#FAF7FF] dark:bg-indigo-950/50 shadow-xs'
+                          : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                      }`}
+                    >
+                      <div className="relative w-11 h-11 rounded-full overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800">
+                        <img
+                          src={draftAvatarUrl}
+                          alt={frame.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                        <AvatarFrameOverlay frameId={frame.id} uid={`opt-${frame.id}`} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                            {frame.name}
+                          </span>
+                          {isSelected && (
+                            <CheckCircle2 className="w-4 h-4 text-[#6C2CF6] dark:text-indigo-400 shrink-0" />
+                          )}
+                        </div>
+                        <span className="text-[10.5px] text-slate-500 dark:text-slate-400 block mt-0.5 truncate">
+                          {frame.subtitle}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Footer Actions (Matching Edit Profile Screen) */}
+            <div className="px-5 pt-2.5 pb-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowAvatarModal(false)}
+                className="px-5 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[13.5px] font-semibold transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveAvatarAndFrame}
+                className="px-6 py-2.5 rounded-full bg-[#6C2CF6] hover:bg-[#5A1EE0] active:scale-[0.98] text-white text-[13.5px] font-semibold shadow-sm transition-all cursor-pointer"
+              >
+                Save
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -2650,7 +3387,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                                   : 'bg-[#F2ECFF] hover:bg-[#E7DCFF] dark:bg-violet-950/60 dark:hover:bg-violet-900/60 text-[#6C2CF6] dark:text-violet-300'
                               }`}
                             >
-                              {isConnected ? 'Connected' : 'Connect'}
+                              {isConnected ? 'Following' : 'Follow'}
                             </button>
                           )}
                         </div>
@@ -2784,8 +3521,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         githubUrl={githubUrl}
         socialLinks={socialLinks}
         onSave={(data, options) => {
+          const scroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
+          const preservedScrollTop = scroller ? scroller.scrollTop : null;
           persistIdentity(data);
-          const unlockedProfileMission = gamificationService.recordProfileUpdate({
+          const wasProfileMissionReady = gamificationService.isMissionReady('task_profile_complete');
+          gamificationService.recordProfileUpdate({
             bio: userBio,
             title: userTitle,
             organization: userOrganization,
@@ -2796,6 +3536,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               data.socialLinks
             ),
           });
+          if (achievements.length > 0) {
+            sessionProfileStore.achievements = achievements;
+            sessionProfileStore.achievementMetrics = achievementMetrics;
+            gamificationService.recordAchievementSaved();
+          }
+          const unlockedProfileMission =
+            !wasProfileMissionReady && gamificationService.isMissionReady('task_profile_complete');
+          if (preservedScrollTop !== null) {
+            requestAnimationFrame(() => {
+              const activeScroller = document.querySelector<HTMLElement>('[data-tab-scroller="profile"]');
+              if (activeScroller) activeScroller.scrollTop = preservedScrollTop;
+            });
+          }
           if (unlockedProfileMission) {
             setMetricToast('Profile completed · Tap Claim +1 Slot in Earn Servers!');
             notificationService.playSentChime();
@@ -2829,7 +3582,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           user={{
             id: CURRENT_USER.id,
             name: CURRENT_USER.name,
-            avatar: CURRENT_USER.avatar,
+            avatar: avatarUrl,
             headline: CURRENT_USER.customStatus,
             username: '@jennies',
             organization: userOrganization,
@@ -2860,6 +3613,38 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           isOwnProfile
           ownCommunities={communities}
           onMessageUser={onStartDirectChatWithUser}
+          onOpenProfile={(person) => {
+            const detail = getMemberProfile(person.id, person.name, person.avatar, person.headline, {
+              company: person.company,
+              preserveExactAvatar: true,
+            });
+            setSelectedConnectionProfile(detail);
+          }}
+        />
+      )}
+
+      {/* Connection Full Profile Modal */}
+      {selectedConnectionProfile && (
+        <UserProfileModal
+          profile={selectedConnectionProfile}
+          isOpen={!!selectedConnectionProfile}
+          onClose={() => setSelectedConnectionProfile(null)}
+          isFollowing={true}
+          onStartDirectMessage={(member) => {
+            setSelectedConnectionProfile(null);
+            setNetworkSheetTab(null);
+            onStartDirectChatWithUser?.({
+              id: member.id,
+              name: member.name,
+              avatar: member.avatar,
+              status: 'online',
+              customStatus: member.role,
+              bio: selectedConnectionProfile.bio,
+            });
+          }}
+          userPlan={userPlan}
+          onUnlockPlan={onUnlockPlan}
+          zIndexClass="z-[70]"
         />
       )}
     </div>

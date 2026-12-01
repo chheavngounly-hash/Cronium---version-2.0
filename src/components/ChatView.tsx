@@ -23,9 +23,7 @@ import {
   ChevronLeft,
   Plus,
   ArrowDown,
-  Briefcase,
-  GraduationCap,
-  Users,
+  ShieldCheck,
 } from 'lucide-react';
 import { Message, MessageReference, MessageAttachment, User, Community, CommunityChannel, ServerMember, UserPlan } from '../types';
 import { CURRENT_USER, resolveGenderMatchedAvatar } from '../data/mockData';
@@ -241,56 +239,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const safeChatAvatar = !isServerChannel
     ? resolveGenderMatchedAvatar(contactUser?.name || chatTitle, contactUser?.avatar || chatAvatar)
     : chatAvatar;
-
-  const dmContactIntro = useMemo(() => {
-    if (isServerChannel) return null;
-    const peerName = contactUser?.name || chatTitle;
-    const peerId = contactUser?.id || chatId;
-    const knownMember =
-      serverMembers?.find(
-        (m) => m.id === peerId || m.name.toLowerCase() === peerName.toLowerCase()
-      ) || findKnownServerMemberByName(peerName);
-
-    const profile = getMemberProfile(
-      peerId,
-      peerName,
-      safeChatAvatar,
-      contactUser?.customStatus || contactUser?.bio || knownMember?.role || '',
-      knownMember
-        ? {
-            role: knownMember.role,
-            company: knownMember.company,
-            bio: knownMember.bio,
-            skills: knownMember.skills,
-          }
-        : undefined
-    );
-
-    const primaryInstitution =
-      knownMember?.company?.trim() ||
-      (profile.organization ? profile.organization.split('•')[0].trim() : '');
-
-    const isAcademicOnly =
-      /university|college|school|academy/i.test(primaryInstitution) &&
-      !/lab|institute|center|core|systems|research/i.test(primaryInstitution);
-
-    const canonicalName = peerName
-      .trim()
-      .toLowerCase()
-      .replace(/^(dr\.?|prof\.?|chef|grandmaster|mr\.?|ms\.?|mrs\.?)\s+/i, '');
-    let hash = 2166136261;
-    for (let i = 0; i < canonicalName.length; i++) {
-      hash ^= canonicalName.charCodeAt(i);
-      hash = Math.imul(hash, 16777619);
-    }
-    const mutualConnections = 2 + (Math.abs(hash) % 15);
-
-    return {
-      institution: primaryInstitution,
-      isAcademicOnly,
-      mutualConnections,
-    };
-  }, [isServerChannel, contactUser, chatTitle, chatId, serverMembers, safeChatAvatar]);
 
   const normalizeMessagesAvatars = (list: Message[]): Message[] =>
     list.map((m) => {
@@ -1316,7 +1264,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       type: 'voice',
                       calleeName: chatTitle,
                       calleeAvatar: chatAvatar,
-                      subtitle: 'Direct Encrypted Voice Call',
+                      subtitle:
+                        contactUser?.customStatus ||
+                        contactUser?.bio ||
+                        'Cronium Network Member',
                     })
                   }
                   className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-95"
@@ -1330,7 +1281,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       type: 'video',
                       calleeName: chatTitle,
                       calleeAvatar: chatAvatar,
-                      subtitle: 'Direct Encrypted Video Call',
+                      subtitle:
+                        contactUser?.customStatus ||
+                        contactUser?.bio ||
+                        'Cronium Network Member',
                     })
                   }
                   className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-95"
@@ -1406,42 +1360,20 @@ export const ChatView: React.FC<ChatViewProps> = ({
           isServerChannel ? 'bg-white dark:bg-slate-950' : ''
         }`}
       >
-        {/* AI Context Synced statement + individual workplace/institution & mutual connections (shown in DMs) */}
+        {/* AI Context Synced & End-to-End Encrypted outline bar (shown in DMs, non-clickable) */}
         {!isServerChannel && (
-          <div className="flex flex-col items-center justify-center text-center pt-1 pb-2 px-2 space-y-1 text-xs sm:text-[13.5px] leading-relaxed">
-            <button
-              type="button"
-              onClick={() => setShowE2EEModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 font-semibold text-slate-800 dark:text-slate-100 hover:text-[#4F46E5] dark:hover:text-[#818CF8] transition-colors cursor-pointer"
-              title="Tap to verify WebCrypto E2EE safety number"
-            >
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4F46E5] dark:text-[#818CF8] shrink-0 stroke-[2.1]" />
-              <span>AI Context Synced • End-to-End Encrypted</span>
-            </button>
+          <div className="pt-0.5 pb-1">
+            <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-2 select-none">
+              <span className="inline-flex items-center gap-1.5 min-w-0 text-[12px] sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                <Sparkles className="w-4 h-4 text-[#6C3BF5] dark:text-[#8B5CF6] shrink-0 stroke-[2]" />
+                <span>AI Context Synced</span>
+              </span>
 
-            {dmContactIntro && (
-              <div className="flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
-                {dmContactIntro.institution && (
-                  <div className="inline-flex items-center justify-center gap-1.5 max-w-full px-2">
-                    {dmContactIntro.isAcademicOnly ? (
-                      <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 dark:text-slate-500 shrink-0 stroke-[1.8]" />
-                    ) : (
-                      <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 dark:text-slate-500 shrink-0 stroke-[1.8]" />
-                    )}
-                    <span className="truncate">
-                      {dmContactIntro.isAcademicOnly ? 'At ' : 'Works at '}
-                      <span className="font-medium text-slate-600 dark:text-slate-300">
-                        {dmContactIntro.institution}
-                      </span>
-                    </span>
-                  </div>
-                )}
-                <div className="inline-flex items-center justify-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 dark:text-slate-500 shrink-0 stroke-[1.8]" />
-                  <span>{dmContactIntro.mutualConnections} mutual connections</span>
-                </div>
-              </div>
-            )}
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-950 border border-slate-200/90 dark:border-slate-700/90 text-[11px] sm:text-[11.5px] font-medium text-slate-600 dark:text-slate-300 shrink-0 whitespace-nowrap">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0 stroke-[2.2]" />
+                <span>End-to-End Encrypted</span>
+              </span>
+            </div>
           </div>
         )}
 
@@ -1757,6 +1689,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                                 ? 'bg-indigo-50 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-700 font-semibold'
                                 : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 hover:border-indigo-300'
                             }`}
+                            title={hasReacted ? `Click to remove ${r.emoji} reaction` : `React with ${r.emoji}`}
                           >
                             <span>{r.emoji}</span>
                             <span className="text-[11px] font-semibold tabular-nums">{r.count}</span>

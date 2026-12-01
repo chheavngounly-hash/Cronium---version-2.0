@@ -13,11 +13,16 @@ import { MediaViewerModal } from './MediaViewerModal';
 import { PostCommentsModal } from './PostCommentsModal';
 import { SharePostModal } from './SharePostModal';
 import { HashtagPageView } from './HashtagPageView';
+import { UserProfileModal } from './UserProfileModal';
 import { CURRENT_USER } from '../data/mockData';
+import { getMemberProfile, MemberProfileDetail } from '../data/mockMemberProfiles';
+import { followService } from '../utils/followService';
 import {
   addCommentOrReplyInPost,
   toggleCommentReactionInPost,
   toggleReplyReactionInPost,
+  deleteCommentInPost,
+  deleteReplyInPost,
 } from '../utils/commentsManager';
 import { gamificationService } from '../utils/gamificationService';
 import { getProfileBadgeStyle } from '../utils/profileBadge';
@@ -51,6 +56,7 @@ export const UserPostsScreen: React.FC<UserPostsScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<'all' | 'media' | 'discussed'>('all');
   const [selectedMediaPost, setSelectedMediaPost] = useState<Post | null>(null);
+  const [selectedProfile, setSelectedProfile] = useState<MemberProfileDetail | null>(null);
   const [selectedCommentsPost, setSelectedCommentsPost] = useState<Post | null>(null);
   const [shareModalPost, setShareModalPost] = useState<Post | null>(null);
   const [postToDelete, setPostToDelete] = useState<Post | null>(null);
@@ -372,6 +378,35 @@ export const UserPostsScreen: React.FC<UserPostsScreenProps> = ({
               curr ? toggleReplyReactionInPost(curr, commentId, replyId, emoji) : curr
             );
           }}
+          onDeleteComment={(_postId, commentId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteCommentInPost(curr, commentId) : curr
+            );
+            showToast('Comment deleted');
+          }}
+          onDeleteReply={(_postId, commentId, replyId) => {
+            setSelectedCommentsPost((curr) =>
+              curr ? deleteReplyInPost(curr, commentId, replyId) : curr
+            );
+            showToast('Reply deleted');
+          }}
+          onViewProfile={(authorId, authorName, authorAvatar, authorHeadline) => {
+            setSelectedProfile(getMemberProfile(authorId, authorName, authorAvatar, authorHeadline));
+          }}
+        />
+      )}
+
+      {selectedProfile && (
+        <UserProfileModal
+          profile={selectedProfile}
+          isOpen={!!selectedProfile}
+          onClose={() => setSelectedProfile(null)}
+          isFollowing={followService.isFollowing(selectedProfile.id)}
+          onToggleFollow={(authorId, authorName) => {
+            const nowFollowing = followService.toggleFollow(authorId, authorName);
+            showToast(nowFollowing ? `Following ${authorName}` : `Unfollowed ${authorName}`);
+          }}
+          zIndexClass="z-[80]"
         />
       )}
 

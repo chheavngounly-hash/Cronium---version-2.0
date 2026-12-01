@@ -11,6 +11,7 @@ import {
   ChevronUp,
   Smile,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { Post, PostComment, PostCommentReply } from '../types/social';
 import { CURRENT_USER } from '../data/mockData';
@@ -39,6 +40,8 @@ interface PostCommentsModalProps {
     replyId: string,
     emoji: string
   ) => void;
+  onDeleteComment?: (postId: string, commentId: string) => void;
+  onDeleteReply?: (postId: string, commentId: string, replyId: string) => void;
   onViewProfile?: (
     authorId: string,
     authorName: string,
@@ -59,6 +62,8 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
   onToggleCommentReaction,
   onToggleReplyLike,
   onToggleReplyReaction,
+  onDeleteComment,
+  onDeleteReply,
   onViewProfile,
 }) => {
   const [commentText, setCommentText] = useState('');
@@ -108,7 +113,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
 
       // Identify first two comments that have replies and make them visible by default
       const commentsWithReplies = currentList.filter(
-        (c) => c.replies && c.replies.length >= 2
+        (c) => c.replies && c.replies.length > 0
       );
       const initialExpanded = new Set<string>();
       if (commentsWithReplies[0]) initialExpanded.add(commentsWithReplies[0].id);
@@ -162,6 +167,10 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
     e.preventDefault();
     if (!commentText.trim()) return;
 
+    if (replyTarget?.commentId) {
+      setExpandedRepliesCommentIds((prev) => new Set(prev).add(replyTarget.commentId));
+    }
+
     onAddComment(
       sanitizedPost.id,
       commentText.trim(),
@@ -189,6 +198,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
     const text = statements[emoji] || `${emoji} Excellent progress and thoughtful insights shared here!`;
 
     if (replyTarget) {
+      setExpandedRepliesCommentIds((prev) => new Set(prev).add(replyTarget.commentId));
       onAddComment(sanitizedPost.id, text, replyTarget.commentId, replyTarget.authorName);
       setReplyTarget(null);
     } else {
@@ -203,6 +213,14 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
     return (
       authorId === sanitizedPost.authorId ||
       authorName.trim().toLowerCase() === sanitizedPost.authorName.trim().toLowerCase()
+    );
+  };
+
+  const isCurrentUserAuthor = (authorId: string, authorName: string) => {
+    return (
+      authorId === CURRENT_USER.id ||
+      authorId === 'user_jennies' ||
+      authorName.trim().toLowerCase() === CURRENT_USER.name.trim().toLowerCase()
     );
   };
 
@@ -266,10 +284,11 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
             </div>
           ) : (
             visibleComments.map((comment) => {
-              const hasReplies = comment.replies && comment.replies.length >= 2;
+              const hasReplies = Boolean(comment.replies && comment.replies.length > 0);
               const isRepliesOpen = expandedRepliesCommentIds.has(comment.id);
               const repliesCount = comment.replies?.length || 0;
               const isCommentByCreator = isPostCreator(comment.authorId, comment.authorName);
+              const isMyComment = isCurrentUserAuthor(comment.authorId, comment.authorName);
 
               return (
                 <div key={comment.id} className="space-y-2 group">
@@ -337,9 +356,19 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setActiveReactionReplyId(null);
-                                  setActiveReactionCommentId(
-                                    activeReactionCommentId === comment.id ? null : comment.id
-                                  );
+                                  if (activeCommentEmoji) {
+                                    // Clicking an already-selected emoji cancels it immediately
+                                    onToggleCommentReaction(
+                                      sanitizedPost.id,
+                                      comment.id,
+                                      activeCommentEmoji
+                                    );
+                                    setActiveReactionCommentId(null);
+                                  } else {
+                                    setActiveReactionCommentId(
+                                      activeReactionCommentId === comment.id ? null : comment.id
+                                    );
+                                  }
                                 }}
                                 className={`flex items-center gap-1.5 py-0.5 px-2.5 rounded-full transition-colors cursor-pointer border ${
                                   activeCommentEmoji
@@ -348,7 +377,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                 }`}
                                 title={
                                   activeCommentEmoji
-                                    ? `Reacted with ${activeCommentEmoji} (click to change)`
+                                    ? `Click to remove ${activeCommentEmoji} reaction`
                                     : 'React with an emoji'
                                 }
                               >
@@ -455,15 +484,38 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                               <Reply className="w-3.5 h-3.5" />
                               <span>Reply</span>
                             </button>
+
+                            {/* Delete CTA for current user's own comment */}
+                            {isMyComment && onDeleteComment && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (replyTarget?.commentId === comment.id) {
+                                    setReplyTarget(null);
+                                  }
+                                  if (activeReactionCommentId === comment.id) {
+                                    setActiveReactionCommentId(null);
+                                  }
+                                  onDeleteComment(sanitizedPost.id, comment.id);
+                                }}
+                                className="flex items-center gap-1 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                                title="Delete comment"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            )}
                           </div>
                         );
                       })()}
 
-                      {/* Nested Replies Section (2 to 6 replies, first 2 comments visible by default) */}
+                      {/* Nested Replies Section */}
                       {hasReplies && isRepliesOpen && (
                         <div className="mt-3 ml-2 pl-3.5 border-l-2 border-indigo-200 dark:border-indigo-900/60 space-y-2.5 animate-in fade-in duration-150">
                           {comment.replies!.map((reply) => {
                             const isReplyByCreator = isPostCreator(reply.authorId, reply.authorName);
+                            const isMyReply = isCurrentUserAuthor(reply.authorId, reply.authorName);
 
                             return (
                               <div key={reply.id} className="flex items-start gap-2.5">
@@ -515,9 +567,26 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                     {/* 1 to 3 sentences long reply */}
                                     <p className="text-xs text-slate-800 dark:text-slate-200 mt-1.5 leading-relaxed">
                                       {reply.replyToAuthorName && (
-                                        <span className="text-indigo-600 dark:text-indigo-400 font-semibold mr-1">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            const isParentMatch =
+                                              reply.replyToAuthorName?.trim().toLowerCase() ===
+                                              comment.authorName.trim().toLowerCase();
+                                            onViewProfile?.(
+                                              isParentMatch
+                                                ? comment.authorId
+                                                : `member_${reply.replyToAuthorName!.toLowerCase().replace(/[^a-z0-9]/g, '_')}`,
+                                              reply.replyToAuthorName!,
+                                              isParentMatch ? comment.authorAvatar : '',
+                                              isParentMatch ? comment.authorHeadline : ''
+                                            );
+                                          }}
+                                          className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold mr-1 cursor-pointer"
+                                        >
                                           @{reply.replyToAuthorName}
-                                        </span>
+                                        </button>
                                       )}
                                       {reply.text}
                                     </p>
@@ -534,9 +603,20 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                             onClick={(e) => {
                                               e.stopPropagation();
                                               setActiveReactionCommentId(null);
-                                              setActiveReactionReplyId(
-                                                activeReactionReplyId === reply.id ? null : reply.id
-                                              );
+                                              if (activeReplyEmoji) {
+                                                // Clicking an already-selected emoji cancels it immediately
+                                                onToggleReplyReaction(
+                                                  sanitizedPost.id,
+                                                  comment.id,
+                                                  reply.id,
+                                                  activeReplyEmoji
+                                                );
+                                                setActiveReactionReplyId(null);
+                                              } else {
+                                                setActiveReactionReplyId(
+                                                  activeReactionReplyId === reply.id ? null : reply.id
+                                                );
+                                              }
                                             }}
                                             className={`px-1.5 py-0.5 rounded-full cursor-pointer flex items-center gap-1 border transition-colors ${
                                               activeReplyEmoji
@@ -545,7 +625,7 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                             }`}
                                             title={
                                               activeReplyEmoji
-                                                ? `Reacted with ${activeReplyEmoji} (click to change)`
+                                                ? `Click to remove ${activeReplyEmoji} reaction`
                                                 : 'React with an emoji'
                                             }
                                           >
@@ -643,6 +723,24 @@ export const PostCommentsModal: React.FC<PostCommentsModalProps> = ({
                                         >
                                           Reply
                                         </button>
+
+                                        {isMyReply && onDeleteReply && (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (activeReactionReplyId === reply.id) {
+                                                setActiveReactionReplyId(null);
+                                              }
+                                              onDeleteReply(sanitizedPost.id, comment.id, reply.id);
+                                            }}
+                                            className="inline-flex items-center gap-0.5 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer font-medium ml-1 transition-colors"
+                                            title="Delete reply"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                            <span>Delete</span>
+                                          </button>
+                                        )}
                                       </div>
                                     );
                                   })()}

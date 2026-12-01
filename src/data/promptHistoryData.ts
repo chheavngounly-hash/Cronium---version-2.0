@@ -156,7 +156,7 @@ export const DEFAULT_PROMPT_HISTORY: PromptHistoryItem[] = [
         category: 'Space',
         topics: ['Propulsion', 'Cryogenics', 'Space', 'Aerospace'],
         tags: ['Cryogenics', 'Propulsion', 'Aerospace', 'SpaceFlight'],
-        avatar: 'https://images.unsplash.com/photo-1517976487502-5f6974797175?w=150&auto=format&fit=crop&q=80',
+        avatar: 'https://images.unsplash.com/photo-1541185933-ef5d8ed016c2?w=150&auto=format&fit=crop&q=80',
         banner: 'https://images.unsplash.com/photo-1518364538800-6bae3c2ea0f2?w=800&auto=format&fit=crop&q=80',
         activeMembers: 245,
         totalMembers: 780,

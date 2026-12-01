@@ -1,7 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Sun, X, Check, Copy, Share } from 'lucide-react';
+import { Sun, X, Check, Link2, Share } from 'lucide-react';
 import { UserPlan } from '../types';
-import { getProfileBadgeStyle } from '../utils/profileBadge';
 import { notificationService } from '../services/notifications';
 
 interface ProfileQrModalProps {
@@ -17,13 +16,13 @@ interface ProfileQrModalProps {
   userPlan?: UserPlan;
 }
 
-const QR_SIZE = 21;
+const QR_SIZE = 25;
 
 function isFinderZone(r: number, c: number): boolean {
   const topLeft = r <= 7 && c <= 7;
   const topRight = r <= 7 && c >= QR_SIZE - 8;
   const bottomLeft = r >= QR_SIZE - 8 && c <= 7;
-  const centerLogo = r >= 8 && r <= 12 && c >= 8 && c <= 12;
+  const centerLogo = r >= 10 && r <= 14 && c >= 10 && c <= 14;
   return topLeft || topRight || bottomLeft || centerLogo;
 }
 
@@ -42,8 +41,17 @@ function generateQrCells(seed: string): Array<{ r: number; c: number }> {
         if ((r + c) % 2 === 0) cells.push({ r, c });
         continue;
       }
-      h = Math.imul(h ^ (r * 31 + c * 17 + 7), 1664525) + 1013904223;
-      if (((h >>> 16) & 100) < 54) {
+      // Small bottom-right alignment marker typical of Version 2 (25x25) QR codes
+      if (r >= 16 && r <= 20 && c >= 16 && c <= 20) {
+        const dr = Math.abs(r - 18);
+        const dc = Math.abs(c - 18);
+        if (dr === 2 || dc === 2 || (dr === 0 && dc === 0)) {
+          cells.push({ r, c });
+        }
+        continue;
+      }
+      h = Math.imul(h ^ (r * 37 + c * 19 + 11), 1664525) + 1013904223;
+      if (((h >>> 16) & 127) < 66) {
         cells.push({ r, c });
       }
     }
@@ -55,7 +63,7 @@ function deriveHandshakeKey(meshKey: string): string {
   const hexChars = meshKey.replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
   const base = (hexChars || '7F9B48C2E390812F').padEnd(16, 'A');
   const reversed = base.split('').reverse().join('');
-  return `0x${reversed.slice(0, 4)} · ${reversed.slice(4, 8)} · ${reversed.slice(8, 12)} · ${reversed.slice(12, 16)}`;
+  return `0x${reversed.slice(0, 4)}${reversed.slice(4, 8)}${reversed.slice(8, 12)}${reversed.slice(12, 16)}`;
 }
 
 export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
@@ -67,25 +75,23 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
   title,
   status = 'online',
   meshKey,
-  isCurrentUser = false,
-  userPlan,
 }) => {
   const [activeTab, setActiveTab] = useState<'connect' | 'handshake'>('connect');
   const [maxBrightness, setMaxBrightness] = useState(false);
-  const [copiedTarget, setCopiedTarget] = useState<'inline' | 'button' | 'share' | null>(null);
+  const [copiedTarget, setCopiedTarget] = useState<'link' | 'share' | null>(null);
 
   const normalizedHandle = username.startsWith('@') ? username : `@${username}`;
+  const cleanHandle = normalizedHandle.replace(/^@/, '');
   const handshakeKey = useMemo(() => deriveHandshakeKey(meshKey), [meshKey]);
-  const displayedKey = activeTab === 'connect' ? meshKey : handshakeKey;
+  const activeKey = activeTab === 'connect' ? meshKey.replace(/\s*·\s*/g, '') : handshakeKey;
 
   const qrCells = useMemo(
-    () => generateQrCells(`${name}::${displayedKey}::${activeTab}`),
-    [name, displayedKey, activeTab]
+    () => generateQrCells(`${name}::${activeKey}::${activeTab}`),
+    [name, activeKey, activeTab]
   );
 
   if (!isOpen) return null;
 
-  const badgeStyle = getProfileBadgeStyle(name, { isCurrentUser, userPlan });
   const statusDotClass =
     status === 'online' ? 'bg-[#10B981]' : status === 'away' ? 'bg-amber-500' : 'bg-slate-400';
 
@@ -93,7 +99,9 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
     ? title.split('•')[0].split('&')[0].trim()
     : 'Verified Member';
 
-  const handleCopyValue = (value: string, target: 'inline' | 'button' | 'share') => {
+  const passUrl = `https://cronium.network/pass/@${cleanHandle}?mode=${activeTab}&key=${activeKey}`;
+
+  const handleCopyValue = (value: string, target: 'link' | 'share') => {
     try {
       navigator.clipboard?.writeText(value);
       notificationService.playSentChime();
@@ -104,19 +112,35 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
     setTimeout(() => setCopiedTarget(null), 2000);
   };
 
-  const handleSharePass = () => {
-    const cleanHandle = normalizedHandle.replace(/^@/, '');
-    const shareUrl = `https://cronium.network/pass/@${cleanHandle}?key=${displayedKey.replace(/\s*·\s*/g, '')}`;
-    handleCopyValue(shareUrl, 'share');
+  const handleSharePass = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${name} (${normalizedHandle}) · Cronium Pass`,
+          text:
+            activeTab === 'connect'
+              ? `Connect & verify ${name} on Cronium`
+              : `Start a direct encrypted handshake with ${name} on Cronium`,
+          url: passUrl,
+        });
+        notificationService.playSentChime();
+        setCopiedTarget('share');
+        setTimeout(() => setCopiedTarget(null), 2000);
+        return;
+      } catch {
+        // Fallback to copying link if native share is cancelled or unavailable in iframe
+      }
+    }
+    handleCopyValue(passUrl, 'share');
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${name} Public Mesh QR Pass`}
-      className={`fixed inset-0 z-[70] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 transition-colors ${
-        maxBrightness ? 'bg-slate-950/80 backdrop-blur-sm' : 'bg-slate-950/55 backdrop-blur-[2px]'
+      aria-label={`${name} QR Pass`}
+      className={`fixed inset-0 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150 transition-colors ${
+        maxBrightness ? 'bg-slate-950/85 backdrop-blur-sm' : 'bg-slate-950/55 backdrop-blur-[2px]'
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -124,105 +148,112 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
       }}
     >
       <div
-        className={`w-full max-w-[400px] rounded-t-[32px] sm:rounded-[32px] px-5 pt-2.5 pb-6 relative transition-all text-center ${
+        className={`w-full max-w-[496px] min-h-[82dvh] sm:min-h-[700px] max-h-[94dvh] sm:max-h-[790px] rounded-t-[34px] sm:rounded-[34px] px-4 sm:px-6 pt-2.5 pb-6 relative transition-all text-center flex flex-col justify-between overflow-y-auto ${
           maxBrightness
-            ? 'bg-white text-slate-950 border border-white shadow-[0_0_55px_rgba(255,255,255,0.45)]'
+            ? 'bg-white text-slate-950 border border-white shadow-[0_0_60px_rgba(255,255,255,0.5)]'
             : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200/80 dark:border-slate-800 shadow-2xl'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Handle */}
-        <div
-          className={`w-10 h-1 rounded-full mx-auto mb-3 ${
-            maxBrightness ? 'bg-slate-200' : 'bg-slate-200 dark:bg-slate-700'
-          }`}
-        />
-
-        {/* Top Bar: Max Brightness Pill + Circular Close Button */}
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => setMaxBrightness((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[12px] font-medium transition-all cursor-pointer active:scale-95 ${
-              maxBrightness
-                ? 'bg-amber-50 border-amber-300 text-amber-700 shadow-2xs'
-                : 'bg-[#F8FAFC] dark:bg-slate-800/80 border-slate-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+        {/* Top Section: Grab Handle, Controls & Identity */}
+        <div>
+          {/* Subtle Top Grab Handle */}
+          <div
+            className={`w-10 h-1 rounded-full mx-auto mb-3.5 ${
+              maxBrightness ? 'bg-slate-200' : 'bg-slate-200/90 dark:bg-slate-700'
             }`}
-            aria-pressed={maxBrightness}
-          >
-            <Sun className={`w-3.5 h-3.5 ${maxBrightness ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'}`} />
-            <span>Max Brightness</span>
-          </button>
+          />
 
-          <button
-            type="button"
-            onClick={onClose}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer active:scale-95 ${
-              maxBrightness
-                ? 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                : 'bg-[#F3F5F8] dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300'
-            }`}
-            aria-label="Close QR card"
-          >
-            <X className="w-4 h-4 stroke-[2.2]" />
-          </button>
-        </div>
-
-        {/* Centered Profile Identity */}
-        <div className="mt-1 flex flex-col items-center">
-          <div className="relative">
-            <img
-              src={avatar}
-              alt={name}
-              className={`w-[72px] h-[72px] rounded-full object-cover object-top shadow-md bg-slate-100 ${
+          {/* Top Bar: Max Brightness Pill + Circular Close Button */}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setMaxBrightness((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-[12px] font-medium transition-all cursor-pointer active:scale-95 ${
                 maxBrightness
-                  ? 'ring-[3px] ring-white'
-                  : 'ring-[3px] ring-white dark:ring-slate-900'
+                  ? 'bg-amber-50 border-amber-300 text-amber-700 shadow-2xs'
+                  : 'bg-[#F8FAFC] dark:bg-slate-800/80 border-slate-200/80 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
-            />
-            <span
-              className={`absolute bottom-0 right-0 w-[18px] h-[18px] ${statusDotClass} rounded-full border-[3px] ${
-                maxBrightness ? 'border-white' : 'border-white dark:border-slate-900'
+              aria-pressed={maxBrightness}
+            >
+              <Sun
+                className={`w-3.5 h-3.5 ${
+                  maxBrightness ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'
+                }`}
+              />
+              <span>Max Brightness</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer active:scale-95 ${
+                maxBrightness
+                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-600'
+                  : 'bg-[#F5F7FA] dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300'
               }`}
-            />
+              aria-label="Close QR card"
+            >
+              <X className="w-4 h-4 stroke-[2.2]" />
+            </button>
           </div>
 
-          <div className="mt-3 flex items-center justify-center gap-1.5 max-w-full px-2">
-            <h3
-              className={`text-[20px] font-bold tracking-[-0.02em] leading-tight truncate ${
-                maxBrightness ? 'text-slate-950' : 'text-slate-950 dark:text-white'
+          {/* Centered Profile Identity */}
+          <div className="mt-2.5 flex flex-col items-center">
+            <div className="relative">
+              <img
+                src={avatar}
+                alt={name}
+                className={`w-[74px] h-[74px] rounded-full object-cover object-top shadow-sm bg-slate-100 ${
+                  maxBrightness
+                    ? 'ring-[3px] ring-white'
+                    : 'ring-[3px] ring-white dark:ring-slate-900'
+                }`}
+              />
+              <span
+                className={`absolute bottom-0 right-0 w-[18px] h-[18px] ${statusDotClass} rounded-full border-[3px] ${
+                  maxBrightness ? 'border-white' : 'border-white dark:border-slate-900'
+                }`}
+              />
+            </div>
+
+            <div className="mt-3 flex items-center justify-center gap-1.5 max-w-full px-2">
+              <h3
+                className={`text-[21px] font-bold tracking-[-0.025em] leading-tight truncate ${
+                  maxBrightness ? 'text-slate-950' : 'text-slate-950 dark:text-white'
+                }`}
+              >
+                {name}
+              </h3>
+              <span
+                title="Verified Cronium Pass"
+                className="w-[20px] h-[20px] rounded-full inline-flex items-center justify-center shrink-0 text-white bg-[#6D28D9]"
+              >
+                <Check className="w-3 h-3 stroke-[3]" />
+              </span>
+            </div>
+
+            <p
+              className={`mt-1 text-[13px] font-normal truncate max-w-[380px] ${
+                maxBrightness ? 'text-slate-500' : 'text-slate-500 dark:text-slate-400'
               }`}
             >
-              {name}
-            </h3>
-            <span
-              title={badgeStyle.title}
-              className={`w-[19px] h-[19px] rounded-full inline-flex items-center justify-center shrink-0 text-white ${badgeStyle.bgClass}`}
-            >
-              <Check className="w-3 h-3 stroke-[3]" />
-            </span>
+              {normalizedHandle} · {shortTitle}
+            </p>
           </div>
-
-          <p
-            className={`mt-1 text-[12.5px] font-normal truncate max-w-[300px] ${
-              maxBrightness ? 'text-slate-500' : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            {normalizedHandle} · {shortTitle}
-          </p>
         </div>
 
-        {/* Main Framed QR Pass Container */}
+        {/* Middle Section: Clean Framed QR Pass Container */}
         <div
-          className={`mt-4 p-4 rounded-[26px] border ${
+          className={`my-5 px-4 sm:px-5 pt-5 pb-7 rounded-[28px] border flex flex-col items-center ${
             maxBrightness
-              ? 'bg-[#FAFBFD] border-slate-200/80'
-              : 'bg-[#FAFBFD] dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800'
+              ? 'bg-[#F8FAFD] border-slate-200/75'
+              : 'bg-[#F8FAFD] dark:bg-slate-800/45 border-slate-200/75 dark:border-slate-800'
           }`}
         >
-          {/* Segmented Tab Switcher */}
+          {/* Segmented Pill Tab Switcher */}
           <div
-            className={`grid grid-cols-2 p-1 rounded-full ${
+            className={`w-full grid grid-cols-2 p-1 rounded-full ${
               maxBrightness ? 'bg-[#EEF1F6]' : 'bg-[#EEF1F6] dark:bg-slate-800/90'
             }`}
           >
@@ -259,7 +290,7 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
           </div>
 
           {/* Elevated Pure White Square QR Card */}
-          <div className="mt-4 mx-auto w-[224px] h-[224px] sm:w-[234px] sm:h-[234px] rounded-[24px] bg-white p-4 shadow-[0_8px_28px_rgba(15,23,42,0.07)] border border-slate-100/90 flex items-center justify-center relative">
+          <div className="mt-6 w-[272px] h-[272px] sm:w-[292px] sm:h-[292px] rounded-[26px] bg-white p-5 shadow-[0_10px_32px_rgba(15,23,42,0.06)] border border-slate-100/80 flex items-center justify-center relative">
             <svg
               viewBox={`0 0 ${QR_SIZE * 10} ${QR_SIZE * 10}`}
               className="w-full h-full"
@@ -272,34 +303,34 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
               <rect x="20" y="20" width="30" height="30" rx="5" fill="#0F172A" />
 
               {/* Top-Right Finder Pattern */}
-              <rect x="140" y="0" width="70" height="70" rx="14" fill="#0F172A" />
-              <rect x="150" y="10" width="50" height="50" rx="8" fill="#FFFFFF" />
-              <rect x="160" y="20" width="30" height="30" rx="5" fill="#0F172A" />
+              <rect x={(QR_SIZE - 7) * 10} y="0" width="70" height="70" rx="14" fill="#0F172A" />
+              <rect x={(QR_SIZE - 6) * 10} y="10" width="50" height="50" rx="8" fill="#FFFFFF" />
+              <rect x={(QR_SIZE - 5) * 10} y="20" width="30" height="30" rx="5" fill="#0F172A" />
 
               {/* Bottom-Left Finder Pattern */}
-              <rect x="0" y="140" width="70" height="70" rx="14" fill="#0F172A" />
-              <rect x="10" y="150" width="50" height="50" rx="8" fill="#FFFFFF" />
-              <rect x="20" y="160" width="30" height="30" rx="5" fill="#0F172A" />
+              <rect x="0" y={(QR_SIZE - 7) * 10} width="70" height="70" rx="14" fill="#0F172A" />
+              <rect x="10" y={(QR_SIZE - 6) * 10} width="50" height="50" rx="8" fill="#FFFFFF" />
+              <rect x="20" y={(QR_SIZE - 5) * 10} width="30" height="30" rx="5" fill="#0F172A" />
 
-              {/* Deterministic Matrix Modules */}
+              {/* High-Density Deterministic Matrix Modules */}
               {qrCells.map((cell) => (
                 <rect
                   key={`${cell.r}-${cell.c}`}
-                  x={cell.c * 10 + 0.8}
-                  y={cell.r * 10 + 0.8}
-                  width="8.4"
-                  height="8.4"
-                  rx="2.2"
+                  x={cell.c * 10 + 0.75}
+                  y={cell.r * 10 + 0.75}
+                  width="8.5"
+                  height="8.5"
+                  rx="2.1"
                   fill="#0F172A"
                 />
               ))}
             </svg>
 
             {/* Centered Soft Lavender Cronium Emblem */}
-            <div className="absolute w-10 h-10 rounded-xl bg-[#F4F0FF] border-[3px] border-white flex items-center justify-center shadow-2xs">
+            <div className="absolute w-10 h-10 rounded-xl bg-[#F3EFFF] border-[3px] border-white flex items-center justify-center shadow-2xs">
               <svg
-                width="18"
-                height="18"
+                width="17"
+                height="17"
                 viewBox="0 0 24 24"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
@@ -312,67 +343,19 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
               </svg>
             </div>
           </div>
-
-          {/* Caption Line */}
-          <div
-            className={`mt-4 flex items-center justify-center gap-1.5 text-[11.5px] ${
-              maxBrightness ? 'text-slate-500' : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6D28D9] shrink-0" />
-            <span className="truncate">
-              {activeTab === 'connect'
-                ? 'Public Mesh Key · Instant profile & credential verification'
-                : 'Direct Handshake · Encrypted peer-to-peer session key'}
-            </span>
-          </div>
-
-          {/* Monospace Key Bar with Inline Copy */}
-          <div
-            className={`mt-3 flex items-center justify-between gap-2 px-4 py-2.5 rounded-full border ${
-              maxBrightness
-                ? 'bg-white border-slate-200/80'
-                : 'bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-700/80'
-            }`}
-          >
-            <span
-              className={`text-[12px] font-mono font-semibold tracking-wide truncate ${
-                maxBrightness ? 'text-slate-900' : 'text-slate-800 dark:text-slate-100'
-              }`}
-            >
-              {displayedKey}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleCopyValue(displayedKey.replace(/\s*·\s*/g, ''), 'inline')}
-              className="inline-flex items-center gap-1 text-[12px] font-medium text-slate-500 hover:text-[#6D28D9] dark:text-slate-400 dark:hover:text-violet-400 transition-colors cursor-pointer shrink-0"
-            >
-              {copiedTarget === 'inline' ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500 stroke-[2.4]" />
-                  <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
-          </div>
         </div>
 
         {/* Bottom Dual Action Pills */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 pt-1">
           <button
             type="button"
             onClick={handleSharePass}
-            className="py-3 px-4 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_6px_18px_rgba(124,58,237,0.32)] transition-all cursor-pointer active:scale-[0.98]"
+            className="py-3.5 px-4 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(124,58,237,0.28)] transition-all cursor-pointer active:scale-[0.98]"
           >
             {copiedTarget === 'share' ? (
               <>
                 <Check className="w-4 h-4 text-emerald-300 stroke-[2.4]" />
-                <span>Pass Copied</span>
+                <span>Pass Shared</span>
               </>
             ) : (
               <>
@@ -384,22 +367,22 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
 
           <button
             type="button"
-            onClick={() => handleCopyValue(displayedKey.replace(/\s*·\s*/g, ''), 'button')}
-            className={`py-3 px-4 rounded-full border text-[13.5px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
+            onClick={() => handleCopyValue(passUrl, 'link')}
+            className={`py-3.5 px-4 rounded-full border text-[13.5px] font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] ${
               maxBrightness
-                ? 'bg-white hover:bg-slate-50 border-slate-200/90 text-slate-900'
-                : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white'
+                ? 'bg-[#FAFBFD] hover:bg-slate-50 border-slate-200/90 text-slate-950'
+                : 'bg-[#FAFBFD] dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/80 border-slate-200/85 dark:border-slate-700 text-slate-950 dark:text-white'
             }`}
           >
-            {copiedTarget === 'button' ? (
+            {copiedTarget === 'link' ? (
               <>
                 <Check className="w-4 h-4 text-emerald-500 stroke-[2.4]" />
-                <span>Key Copied</span>
+                <span>Link Copied</span>
               </>
             ) : (
               <>
-                <Copy className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[2]" />
-                <span>Copy Key</span>
+                <Link2 className="w-4 h-4 text-slate-500 dark:text-slate-400 stroke-[2]" />
+                <span>Copy Link</span>
               </>
             )}
           </button>
