@@ -238,7 +238,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
               onClick={() => setActiveTab('chat')}
               className={`h-full px-3.5 text-xs sm:text-[13px] font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap flex items-center justify-center ${
                 activeTab === 'chat'
-                  ? 'bg-white dark:bg-slate-900 text-[#4F46E5] dark:text-indigo-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-[#633BF5] dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -249,7 +249,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
               onClick={() => setActiveTab('members')}
               className={`h-full px-3.5 text-xs sm:text-[13px] font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap flex items-center justify-center ${
                 activeTab === 'members'
-                  ? 'bg-white dark:bg-slate-900 text-[#4F46E5] dark:text-indigo-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-900 text-[#633BF5] dark:text-indigo-400 shadow-xs'
                   : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -339,7 +339,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-xs'
+                      ? 'bg-[#633BF5] text-white border-[#633BF5] shadow-xs'
                       : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-700'
                   }`}
                 >
@@ -434,7 +434,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
                     onClick={() => setMemberFilter(chip.id)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border transition-all cursor-pointer active:scale-95 ${
                       isActive
-                        ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-xs'
+                        ? 'bg-[#633BF5] text-white border-[#633BF5] shadow-xs'
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-700'
                     }`}
                   >
@@ -484,7 +484,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
                       >
                         {/* Circular Avatar with Purple-Indigo Ring + Status Dot */}
                         <div className="relative shrink-0">
-                          <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#A855F7] via-[#6366F1] to-[#818CF8] shadow-xs">
+                          <div className="w-14 h-14 rounded-full p-[2px] bg-gradient-to-tr from-[#633BF5] via-[#633BF5] to-[#9D78FF] shadow-xs">
                             <img
                               src={member.avatar}
                               alt={member.name}
@@ -598,7 +598,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
                         <button
                           type="button"
                           onClick={() => handleOpenQuickMessage(member)}
-                          className="py-2.5 px-3 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6338F2] to-[#8B2CF5] hover:brightness-105 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98] cursor-pointer"
+                          className="py-2.5 px-3 rounded-full bg-gradient-to-r from-[#633BF5] via-[#633BF5] to-[#633BF5] hover:brightness-105 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-500/20 transition-all active:scale-[0.98] cursor-pointer"
                           title={`Send direct message to ${member.name}`}
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
@@ -669,7 +669,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
                           `Loved your work on ${primaryTopic}! Would love to connect and swap notes.`
                         )
                       }
-                      className="px-3.5 py-2 rounded-full bg-[#EEF2FF] dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-[#4F46E5] dark:text-indigo-300 text-xs font-semibold transition-colors cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                      className="px-3.5 py-2 rounded-full bg-[#F5F2FF] dark:bg-indigo-950/70 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 text-[#633BF5] dark:text-indigo-300 text-xs font-semibold transition-colors cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
                     >
                       “Loved your work on {primaryTopic}...”
                     </button>
@@ -685,7 +685,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
               placeholder={`Write a direct message to ${quickMessageMember.name}...`}
               rows={4}
               autoFocus
-              className="w-full p-3.5 rounded-2xl border-2 border-[#6366F1]/85 focus:border-[#4F46E5] bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 resize-none transition-all"
+              className="w-full p-3.5 rounded-2xl border-2 border-[#633BF5]/85 focus:border-[#633BF5] bg-white dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/15 resize-none transition-all"
             />
 
             {/* Bottom Action Buttons */}
@@ -700,7 +700,7 @@ export const ServerView: React.FC<ServerViewProps> = ({
               <button
                 type="submit"
                 disabled={!quickMessageText.trim()}
-                className="flex-1 py-3 px-6 rounded-full bg-gradient-to-r from-[#4F46E5] via-[#6338F2] to-[#8B2CF5] hover:brightness-105 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-bold shadow-md shadow-indigo-500/25 transition-all active:scale-[0.98] cursor-pointer"
+                className="flex-1 py-3 px-6 rounded-full bg-gradient-to-r from-[#633BF5] via-[#633BF5] to-[#633BF5] hover:brightness-105 disabled:opacity-55 disabled:cursor-not-allowed text-white text-sm font-bold shadow-md shadow-indigo-500/25 transition-all active:scale-[0.98] cursor-pointer"
               >
                 Send Message
               </button>

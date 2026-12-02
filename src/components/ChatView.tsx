@@ -1365,7 +1365,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
           <div className="pt-0.5 pb-1">
             <div className="w-full px-3.5 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex items-center justify-between gap-2 select-none">
               <span className="inline-flex items-center gap-1.5 min-w-0 text-[12px] sm:text-[13px] font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                <Sparkles className="w-4 h-4 text-[#6C3BF5] dark:text-[#8B5CF6] shrink-0 stroke-[2]" />
+                <Sparkles className="w-4 h-4 text-[#633BF5] dark:text-[#633BF5] shrink-0 stroke-[2]" />
                 <span>AI Context Synced</span>
               </span>
 
@@ -1479,7 +1479,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                       msg.isVoiceNote ? 'px-3 py-1.5' : 'px-4 py-2.5'
                     } rounded-2xl text-xs sm:text-[13.5px] leading-relaxed transition-all cursor-pointer text-left ${
                       isMe
-                        ? 'bg-[#4F46E5] text-white rounded-tr-md shadow-xs'
+                        ? 'bg-[#633BF5] text-white rounded-tr-md shadow-xs'
                         : isServerChannel
                         ? 'bg-[#F8FAFC] dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200/75 dark:border-slate-800 rounded-tl-md'
                         : 'bg-white dark:bg-slate-800/95 text-slate-800 dark:text-slate-100 border border-slate-200/80 dark:border-slate-700/80 rounded-tl-sm shadow-2xs'
@@ -2068,7 +2068,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   onClick={() => setAttachmentActiveTab('image')}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     attachmentActiveTab === 'image'
-                      ? 'bg-[#F1ECFF] dark:bg-violet-950/80 text-[#6D28D9] dark:text-violet-300 shadow-2xs'
+                      ? 'bg-[#F5F2FF] dark:bg-violet-950/80 text-[#633BF5] dark:text-violet-300 shadow-2xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                   }`}
                 >
@@ -2080,7 +2080,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   onClick={() => setAttachmentActiveTab('file')}
                   className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     attachmentActiveTab === 'file'
-                      ? 'bg-[#F1ECFF] dark:bg-violet-950/80 text-[#6D28D9] dark:text-violet-300 shadow-2xs'
+                      ? 'bg-[#F5F2FF] dark:bg-violet-950/80 text-[#633BF5] dark:text-violet-300 shadow-2xs'
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                   }`}
                 >
@@ -2121,13 +2121,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <button
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
-                  className="aspect-square rounded-[18px] bg-[#F5F2FF] dark:bg-violet-950/50 hover:bg-[#ECE6FF] dark:hover:bg-violet-950/80 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  className="aspect-square rounded-[18px] bg-[#F5F2FF] dark:bg-violet-950/50 hover:bg-[#ECE5FF] dark:hover:bg-violet-950/80 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
                   title="Browse photos from device"
                 >
-                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 shadow-2xs flex items-center justify-center text-[#6D28D9] dark:text-violet-300">
+                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 shadow-2xs flex items-center justify-center text-[#633BF5] dark:text-violet-300">
                     <Plus className="w-4 h-4 stroke-[2.4]" />
                   </span>
-                  <span className="text-[11.5px] sm:text-[12px] font-semibold text-[#6D28D9] dark:text-violet-300 leading-none">
+                  <span className="text-[11.5px] sm:text-[12px] font-semibold text-[#633BF5] dark:text-violet-300 leading-none">
                     Browse
                   </span>
                 </button>
@@ -2137,7 +2137,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     key={img.id}
                     type="button"
                     onClick={() => handleSelectPresetAttachment(img)}
-                    className="group relative aspect-square rounded-[18px] overflow-hidden border border-slate-200/70 dark:border-slate-700/80 hover:ring-2 hover:ring-[#7C2DF8] transition-all cursor-pointer active:scale-95"
+                    className="group relative aspect-square rounded-[18px] overflow-hidden border border-slate-200/70 dark:border-slate-700/80 hover:ring-2 hover:ring-[#633BF5] transition-all cursor-pointer active:scale-95"
                     title={`${img.name} (${img.size})`}
                   >
                     <img
@@ -2156,13 +2156,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="aspect-square rounded-[18px] bg-[#F5F2FF] dark:bg-violet-950/50 hover:bg-[#ECE6FF] dark:hover:bg-violet-950/80 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                  className="aspect-square rounded-[18px] bg-[#F5F2FF] dark:bg-violet-950/50 hover:bg-[#ECE5FF] dark:hover:bg-violet-950/80 flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
                   title="Browse files from device"
                 >
-                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 shadow-2xs flex items-center justify-center text-[#6D28D9] dark:text-violet-300">
+                  <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white dark:bg-slate-900 shadow-2xs flex items-center justify-center text-[#633BF5] dark:text-violet-300">
                     <Plus className="w-4 h-4 stroke-[2.4]" />
                   </span>
-                  <span className="text-[11.5px] sm:text-[12px] font-semibold text-[#6D28D9] dark:text-violet-300 leading-none">
+                  <span className="text-[11.5px] sm:text-[12px] font-semibold text-[#633BF5] dark:text-violet-300 leading-none">
                     Browse
                   </span>
                 </button>
@@ -2172,10 +2172,10 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     key={file.id}
                     type="button"
                     onClick={() => handleSelectPresetAttachment(file)}
-                    className="aspect-square rounded-[18px] p-2 bg-slate-50 dark:bg-slate-800/80 hover:bg-[#F5F2FF] dark:hover:bg-violet-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-[#7C2DF8]/50 flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer active:scale-95"
+                    className="aspect-square rounded-[18px] p-2 bg-slate-50 dark:bg-slate-800/80 hover:bg-[#F5F2FF] dark:hover:bg-violet-950/40 border border-slate-200/80 dark:border-slate-700 hover:border-[#633BF5]/50 flex flex-col items-center justify-center gap-1.5 text-center transition-all cursor-pointer active:scale-95"
                     title={`${file.name} (${file.size})`}
                   >
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F1ECFF] dark:bg-violet-950/80 text-[#6D28D9] dark:text-violet-300 uppercase">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#F5F2FF] dark:bg-violet-950/80 text-[#633BF5] dark:text-violet-300 uppercase">
                       {file.fileExtension}
                     </span>
                     <span className="text-[10.5px] font-semibold text-slate-700 dark:text-slate-200 line-clamp-2 leading-tight w-full break-all">
@@ -2253,7 +2253,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               }}
               className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition-all cursor-pointer active:scale-95 ${
                 showAttachmentMenu
-                  ? 'bg-[#7C2DF8] hover:bg-[#6D28D9] border-transparent text-white shadow-[0_4px_14px_rgba(124,45,248,0.38)]'
+                  ? 'bg-[#633BF5] hover:bg-[#633BF5] border-transparent text-white shadow-[0_4px_14px_rgba(124,45,248,0.38)]'
                   : pendingAttachment
                   ? 'bg-indigo-50 dark:bg-indigo-950/80 border-indigo-300 dark:border-indigo-700 text-indigo-600 dark:text-indigo-400'
                   : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-indigo-300 hover:text-indigo-600 dark:hover:text-indigo-400'
@@ -2306,7 +2306,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             {inputText.trim() || pendingAttachment ? (
               <button
                 type="submit"
-                className="w-10 h-10 rounded-full bg-[#4F46E5] hover:bg-indigo-700 text-white shadow-sm active:scale-95 shrink-0 cursor-pointer flex items-center justify-center transition-all"
+                className="w-10 h-10 rounded-full bg-[#633BF5] hover:bg-indigo-700 text-white shadow-sm active:scale-95 shrink-0 cursor-pointer flex items-center justify-center transition-all"
                 title="Send encrypted message"
                 aria-label="Send message"
               >

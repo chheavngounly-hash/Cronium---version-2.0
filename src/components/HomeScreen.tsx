@@ -132,10 +132,10 @@ const CurvedProgressBar: React.FC<{
     <div className="w-[95%] max-w-lg mx-auto py-0.5 space-y-1 text-left">
       <div className="flex items-center justify-between text-[13px] text-slate-500 dark:text-slate-400">
         <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 text-[13px]">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#633BF5] animate-pulse shrink-0" />
           <span>{stepTitle}</span>
         </span>
-        <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono tabular-nums text-[13px]">
+        <span className="font-bold text-[#633BF5] dark:text-[#9D78FF] font-mono tabular-nums text-[13px]">
           {Math.round(progressPercent)}%
         </span>
       </div>
@@ -144,7 +144,7 @@ const CurvedProgressBar: React.FC<{
       <div className="grid grid-cols-3 gap-1.5 w-full">
         <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 rounded-full transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] dark:from-[#9D78FF] dark:to-[#6B3BF6] rounded-full transition-all duration-300"
             style={{
               width: currentStep > 1 ? '100%' : `${Math.min(100, (progressPercent / 33.3) * 100)}%`,
             }}
@@ -152,7 +152,7 @@ const CurvedProgressBar: React.FC<{
         </div>
         <div className="h-1.5 rounded-full bg-slate-200/90 dark:bg-slate-800 overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-rose-500 dark:from-indigo-400 dark:to-rose-400 rounded-full transition-all duration-300"
+            className="h-full bg-gradient-to-r from-[#5B3CF5] to-rose-500 dark:from-[#9D78FF] dark:to-rose-400 rounded-full transition-all duration-300"
             style={{
               width:
                 currentStep > 2
@@ -476,6 +476,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       scrollPromptCardToBottom('smooth');
     } else {
       setGuidanceStep(null);
+    }
+  };
+
+  const handleBackGuidance = () => {
+    setGuidanceStep(1);
+    if (homeScrollRef.current) {
+      homeScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -1086,7 +1093,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <button
               type="button"
               onClick={() => (userPlan === 'free' ? setShowGamificationModal(true) : setShowPremiumModal(true))}
-              className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#4F46E5] dark:text-indigo-300 text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#633BF5] dark:text-[#C4ADFF] text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
               title="Server slots & earn servers"
             >
               <span className="tabular-nums">{joinedCount}/{maxAllowedSlots} Slots</span>
@@ -1158,7 +1165,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
             <div className="flex items-center justify-between">
               <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                <Heart className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <Heart className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                 <span>How do you spend your free time?</span>
               </label>
             </div>
@@ -1182,16 +1189,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
                 placeholder="e.g., weekend hiking, mechanical keyboards, street photography..."
                 rows={4}
-                className="w-full h-[126px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl border-2 border-indigo-200/90 dark:border-indigo-900/80 shadow-xs focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/60 transition-all resize-none leading-relaxed"
+                className="w-full h-[126px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl border-2 border-[#DDD0FF] dark:border-[#4724C7]/80 shadow-xs focus:outline-none focus:border-[#633BF5] focus:ring-4 focus:ring-[#ECE5FF] dark:focus:ring-[#210F63]/60 transition-all resize-none leading-relaxed"
               />
               {/* Voice Capture Button in the prompt bar */}
               {isRecording && recordingStage === 'hobbies' && (
-                <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-300 text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
+                <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#F5F2FF] dark:bg-[#210F63]/80 border border-[#DDD0FF] dark:border-[#4724C7]/70 text-[#5B3CF5] dark:text-[#C4ADFF] text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
                   <div className="flex items-center gap-0.5 h-4">
                     {audioLevels.map((lvl, idx) => (
                       <span
                         key={idx}
-                        className={`w-0.5 rounded-full bg-rose-500 transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
+                        className={`w-0.5 rounded-full bg-gradient-to-t from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
                       />
                     ))}
                   </div>
@@ -1203,8 +1210,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onClick={() => toggleRecording('hobbies', hobbyInput, handleVoiceTranscript)}
                 className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                   isRecording && recordingStage === 'hobbies'
-                    ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
+                    ? 'bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] ring-4 ring-[#2B8EF4]/35 dark:ring-[#2B8EF4]/40 shadow-[0_8px_22px_rgba(43,142,244,0.38)] animate-pulse'
+                    : 'bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] shadow-[0_6px_16px_rgba(91,60,245,0.32)]'
                 }`}
                 title={isRecording && recordingStage === 'hobbies' ? 'Stop voice capture' : 'Speak your offline & fun hobbies'}
                 aria-label={isRecording && recordingStage === 'hobbies' ? 'Stop voice capture' : 'Start voice capture'}
@@ -1262,7 +1269,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {/* Primary CTA */}
             <button
               onClick={handleHobbiesSubmit}
-              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(91,60,245,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <span className="relative z-10">Next: Right Now</span>
@@ -1344,7 +1351,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             <button
               type="button"
               onClick={() => (userPlan === 'free' ? setShowGamificationModal(true) : setShowPremiumModal(true))}
-              className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#4F46E5] dark:text-indigo-300 text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#633BF5] dark:text-[#C4ADFF] text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
               title="Server slots & earn servers"
             >
               <span className="tabular-nums">{joinedCount}/{maxAllowedSlots} Slots</span>
@@ -1416,7 +1423,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <div className="px-2.5 py-4 sm:px-3.5 sm:py-5 rounded-[26px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-[0_8px_30px_rgba(15,23,42,0.04)] space-y-3.5 text-left">
             <div className="flex items-center justify-between">
               <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <Target className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                 <span>What are you hoping to build, learn, or find here?</span>
               </label>
             </div>
@@ -1440,16 +1447,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 }}
                 placeholder="e.g., find a hackathon co-founder, join a study group, meet local hikers..."
                 rows={4}
-                className="w-full h-[126px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl border-2 border-indigo-200/90 dark:border-indigo-900/80 shadow-xs focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/60 transition-all resize-none leading-relaxed"
+                className="w-full h-[126px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl border-2 border-[#DDD0FF] dark:border-[#4724C7]/80 shadow-xs focus:outline-none focus:border-[#633BF5] focus:ring-4 focus:ring-[#ECE5FF] dark:focus:ring-[#210F63]/60 transition-all resize-none leading-relaxed"
               />
               {/* Voice Capture Button in the prompt bar */}
               {isRecording && recordingStage === 'goals' && (
-                <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-300 text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
+                <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#F5F2FF] dark:bg-[#210F63]/80 border border-[#DDD0FF] dark:border-[#4724C7]/70 text-[#5B3CF5] dark:text-[#C4ADFF] text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
                   <div className="flex items-center gap-0.5 h-4">
                     {audioLevels.map((lvl, idx) => (
                       <span
                         key={idx}
-                        className={`w-0.5 rounded-full bg-rose-500 transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
+                        className={`w-0.5 rounded-full bg-gradient-to-t from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
                       />
                     ))}
                   </div>
@@ -1461,8 +1468,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onClick={() => toggleRecording('goals', goalInput, handleVoiceTranscript)}
                 className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                   isRecording && recordingStage === 'goals'
-                    ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
+                    ? 'bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] ring-4 ring-[#2B8EF4]/35 dark:ring-[#2B8EF4]/40 shadow-[0_8px_22px_rgba(43,142,244,0.38)] animate-pulse'
+                    : 'bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] shadow-[0_6px_16px_rgba(91,60,245,0.32)]'
                 }`}
                 title={isRecording && recordingStage === 'goals' ? 'Stop voice capture' : 'Speak your goals right now'}
                 aria-label={isRecording && recordingStage === 'goals' ? 'Stop voice capture' : 'Start voice capture'}
@@ -1520,7 +1527,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             {/* Primary CTA */}
             <button
               onClick={handleGoalsSubmit}
-              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(91,60,245,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
             >
               <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <Sparkles className="relative z-10 w-4 h-4" />
@@ -1592,7 +1599,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <button
             type="button"
             onClick={() => (userPlan === 'free' ? setShowGamificationModal(true) : setShowPremiumModal(true))}
-            className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#4F46E5] dark:text-indigo-300 text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+            className="px-3 py-1 rounded-full bg-indigo-50/90 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[#633BF5] dark:text-[#C4ADFF] text-xs font-bold flex items-center gap-1 hover:bg-indigo-100/80 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
             title="Server slots & earn servers"
           >
             <span className="tabular-nums">{joinedCount}/{maxAllowedSlots} Slots</span>
@@ -1764,17 +1771,17 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5 min-w-0">
                   {loopStage === 'hobbies' ? (
                     <>
-                      <Heart className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <Heart className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                       <span>How do you spend your free time?</span>
                     </>
                   ) : loopStage === 'goals' ? (
                     <>
-                      <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <Target className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                       <span>What are you hoping to build, learn, or find here?</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      <Sparkles className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                       <span>What topics could you talk about for hours?</span>
                     </>
                   )}
@@ -1794,7 +1801,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               ) : (
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-[14px] sm:text-[15px] font-bold text-black dark:text-white flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <Sparkles className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF] shrink-0" />
                     <span>What topics could you talk about for hours?</span>
                   </label>
                 </div>
@@ -1872,8 +1879,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   rows={4}
                   className={`w-full h-[118px] sm:h-[124px] py-3.5 pl-4 pr-14 text-sm sm:text-[15px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 rounded-2xl transition-all resize-none leading-relaxed ${
                     activeGuidanceStep === 1
-                      ? 'border-2 border-indigo-400 dark:border-indigo-500 ring-4 ring-indigo-400/40 shadow-xl shadow-indigo-400/20'
-                      : 'border-2 border-indigo-200/90 dark:border-indigo-900/80 shadow-md focus:outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 dark:focus:ring-indigo-950/60'
+                      ? 'border-2 border-[#7C86FF] dark:border-[#615FFF] ring-4 ring-[#7C86FF]/35 shadow-xl shadow-[#4F39F6]/15'
+                      : 'border-2 border-[#DDD0FF] dark:border-[#4724C7]/80 shadow-md focus:outline-none focus:border-[#633BF5] focus:ring-4 focus:ring-[#ECE5FF] dark:focus:ring-[#210F63]/60'
                   }`}
                 />
 
@@ -1892,12 +1899,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   return (
                     <>
                       {isStageRecording && (
-                        <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/80 border border-rose-200 dark:border-rose-800/70 text-rose-600 dark:text-rose-300 text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
+                        <div className="absolute left-3.5 bottom-3.5 flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#F5F2FF] dark:bg-[#210F63]/80 border border-[#DDD0FF] dark:border-[#4724C7]/70 text-[#5B3CF5] dark:text-[#C4ADFF] text-[11px] font-semibold pointer-events-none animate-in fade-in duration-150">
                           <div className="flex items-center gap-0.5 h-4">
                             {audioLevels.map((lvl, idx) => (
                               <span
                                 key={idx}
-                                className={`w-0.5 rounded-full bg-rose-500 transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
+                                className={`w-0.5 rounded-full bg-gradient-to-t from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] transition-all duration-100 ${VOICE_BAR_HEIGHT_CLASSES[lvl] || 'h-2'}`}
                               />
                             ))}
                           </div>
@@ -1909,9 +1916,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         onClick={() => toggleRecording(activeVoiceStage, activeValue, handleVoiceTranscript)}
                         className={`absolute right-3.5 bottom-3.5 w-10 h-10 rounded-full text-white flex items-center justify-center shadow-md transition-all active:scale-90 cursor-pointer ${
                           isStageRecording
-                            ? 'bg-rose-500 hover:bg-rose-600 ring-4 ring-rose-300/60 dark:ring-rose-800/60 animate-pulse'
-                            : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/30'
-                        } ${activeGuidanceStep === 1 && !isStageRecording ? 'ring-4 ring-indigo-400 shadow-xl shadow-indigo-500/40 scale-105' : ''}`}
+                            ? 'bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] ring-4 ring-[#2B8EF4]/35 dark:ring-[#2B8EF4]/40 shadow-[0_8px_22px_rgba(43,142,244,0.38)] animate-pulse'
+                            : 'bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] shadow-[0_6px_16px_rgba(91,60,245,0.32)]'
+                        } ${activeGuidanceStep === 1 && !isStageRecording ? 'ring-4 ring-[#7C86FF]/45 shadow-xl shadow-[#4F39F6]/35 scale-105' : ''}`}
                         title={isStageRecording ? 'Stop voice capture' : 'Tap to speak your interests'}
                         aria-label={isStageRecording ? 'Stop voice capture' : 'Start voice capture'}
                       >
@@ -1942,6 +1949,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       step={2}
                       onNext={handleNextGuidance}
                       onSkip={handleSkipGuidance}
+                      onBack={handleBackGuidance}
                     />
                   )}
                   <button
@@ -1970,7 +1978,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     }}
                     className={`flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slate-50/80 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 transition-all active:scale-[0.99] cursor-pointer group select-none text-[14px] font-semibold text-slate-700 dark:text-slate-200 ${
                       activeGuidanceStep === 2
-                        ? 'border-2 border-indigo-400 dark:border-indigo-500 ring-4 ring-indigo-400/40 shadow-md shadow-indigo-400/25 bg-indigo-50/80 dark:bg-indigo-950/40'
+                        ? 'border-2 border-[#7C86FF] dark:border-[#615FFF] ring-4 ring-[#7C86FF]/40 shadow-md shadow-[#7C86FF]/25 bg-[#EEF2FF]/80 dark:bg-[#1E1A4D]/40'
                         : 'border border-slate-200/80 dark:border-slate-700/80'
                     }`}
                   >
@@ -2143,7 +2151,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                         promptTextareaRef.current?.focus();
                       }
                     }}
-                    className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+                    className="relative overflow-hidden group w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(91,60,245,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
                   >
                     <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                     <Sparkles className="relative z-10 w-4 h-4" />

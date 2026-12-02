@@ -127,9 +127,9 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
   };
 
   const renderAudienceIcon = (id: ShareAudience) => {
-    if (id === 'connections') return <Users className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />;
-    if (id === 'community') return <Lock className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />;
-    return <Globe className="w-3.5 h-3.5 text-[#4F46E5] dark:text-indigo-400 shrink-0" />;
+    if (id === 'connections') return <Users className="w-3.5 h-3.5 text-[#633BF5] dark:text-indigo-400 shrink-0" />;
+    if (id === 'community') return <Lock className="w-3.5 h-3.5 text-[#633BF5] dark:text-indigo-400 shrink-0" />;
+    return <Globe className="w-3.5 h-3.5 text-[#633BF5] dark:text-indigo-400 shrink-0" />;
   };
 
   return (
@@ -193,7 +193,7 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
                           }}
                           className={`w-full px-3.5 py-2 text-left flex items-start gap-2.5 transition-colors cursor-pointer ${
                             isSelected
-                              ? 'bg-[#EEF2FF] dark:bg-indigo-950/60'
+                              ? 'bg-[#F5F2FF] dark:bg-indigo-950/60'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800/70'
                           }`}
                         >
@@ -202,7 +202,7 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
                             <p
                               className={`text-xs font-bold leading-tight ${
                                 isSelected
-                                  ? 'text-[#4F46E5] dark:text-indigo-300'
+                                  ? 'text-[#633BF5] dark:text-indigo-300'
                                   : 'text-slate-800 dark:text-slate-100'
                               }`}
                             >
@@ -275,7 +275,7 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
                 <span className="font-bold text-slate-950 dark:text-white shrink-0">
                   {post.authorName}
                 </span>
-                <span className="w-4 h-4 rounded-full bg-[#4F46E5] text-white inline-flex items-center justify-center shrink-0">
+                <span className="w-4 h-4 rounded-full bg-[#633BF5] text-white inline-flex items-center justify-center shrink-0">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </span>
                 <span className="text-slate-500 dark:text-slate-400 truncate">
@@ -290,7 +290,7 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
 
             {primaryTag && (
               <div className="pt-0.5">
-                <span className="inline-block px-2.5 py-1 rounded-full bg-[#EEF2FF] dark:bg-indigo-950/70 text-[#4F46E5] dark:text-indigo-300 text-[11.5px] font-semibold leading-none">
+                <span className="inline-block px-2.5 py-1 rounded-full bg-[#F5F2FF] dark:bg-indigo-950/70 text-[#633BF5] dark:text-indigo-300 text-[11.5px] font-semibold leading-none">
                   {primaryTag}
                 </span>
               </div>
@@ -320,9 +320,9 @@ export const SharePostModal: React.FC<SharePostModalProps> = ({
             <button
               type="button"
               onClick={handleRepostClick}
-              className="relative overflow-hidden group flex-1 py-3 px-6 rounded-full bg-[#4F46E5] text-white font-bold text-[14px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(79,70,229,0.28)] hover:shadow-[0_10px_26px_rgba(6,182,212,0.32)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
+              className="relative overflow-hidden group flex-1 py-3 px-6 rounded-full bg-[#633BF5] text-white font-bold text-[14px] flex items-center justify-center gap-2 shadow-[0_8px_22px_rgba(99,59,245,0.28)] hover:shadow-[0_10px_26px_rgba(91,60,245,0.36)] hover:scale-[1.01] active:scale-[0.98] transition-all duration-300 cursor-pointer"
             >
-              <span className="absolute inset-0 bg-gradient-to-r from-[#5549F6] via-[#2B8EF4] to-[#08B6DF] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+              <span className="absolute inset-0 bg-gradient-to-r from-[#4F32E6] to-[#5C2DE8] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
               <Repeat2 className="relative z-10 w-4 h-4 stroke-[2.2]" />
               <span className="relative z-10">Repost Now</span>
             </button>

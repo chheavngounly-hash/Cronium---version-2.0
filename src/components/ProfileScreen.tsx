@@ -1764,7 +1764,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </span>
             </div>
             <div className="px-1">
-              <span className="block text-[15px] font-bold text-[#4F46E5] dark:text-indigo-400 leading-tight">
+              <span className="block text-[15px] font-bold text-[#633BF5] dark:text-[#9D78FF] leading-tight">
                 {achievementMetrics.contributor}
               </span>
               <span className="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -1787,14 +1787,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-[#4F46E5] dark:group-hover:text-indigo-400 transition-colors">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white leading-snug group-hover:text-[#633BF5] dark:group-hover:text-[#9D78FF] transition-colors">
                       {item.title}
                     </h4>
                     <span className="text-xs text-slate-400 dark:text-slate-500 shrink-0 tabular-nums pt-0.5">
                       {item.year.replace(/\s*–\s*/g, '–')}
                     </span>
                   </div>
-                  <p className="text-xs font-medium text-[#4F46E5] dark:text-indigo-400 truncate mt-0.5">
+                  <p className="text-xs font-medium text-[#633BF5] dark:text-[#9D78FF] truncate mt-0.5">
                     {item.organization}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-2 mt-1.5">
@@ -1811,7 +1811,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <button
                 type="button"
                 onClick={() => setShowAllAchievements((prev) => !prev)}
-                className="w-full py-3.5 px-4 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#4F46E5] dark:text-indigo-400 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+                className="w-full py-3.5 px-4 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#633BF5] dark:text-[#9D78FF] hover:bg-[#F5F2FF] dark:hover:bg-[#210F63]/40 transition-colors cursor-pointer"
               >
                 {showAllAchievements ? (
                   <>

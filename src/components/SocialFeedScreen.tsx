@@ -1133,18 +1133,18 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                 {/* Playful sparkle accent ticks top-right */}
                 <path
                   d="M73 16L76.5 8.5"
-                  stroke="#818CF8"
+                  stroke="#9D78FF"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                 />
                 <path
                   d="M80 22L86.5 18.5"
-                  stroke="#818CF8"
+                  stroke="#9D78FF"
                   strokeWidth="3.2"
                   strokeLinecap="round"
                 />
 
-                {/* Tilted indigo checklist card */}
+                {/* Tilted checklist card */}
                 <g transform="rotate(-7 46 48)">
                   <rect
                     x="18"
@@ -1152,14 +1152,14 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="52"
                     height="62"
                     rx="11"
-                    className="fill-[#EEF2FF] dark:fill-indigo-950/80 stroke-[#C7D2FE] dark:stroke-indigo-700/80"
+                    className="fill-[#F5F2FF] dark:fill-[#210F63]/80 stroke-[#DDD0FF] dark:stroke-[#4724C7]/80"
                     strokeWidth="2.4"
                   />
 
                   {/* Row 1 */}
                   <path
                     d="M27 32L30 35L35 28.5"
-                    stroke="#4F46E5"
+                    stroke="#633BF5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1170,13 +1170,13 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="22"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
+                    className="fill-[#C4ADFF] dark:fill-[#744DF8]/50"
                   />
 
                   {/* Row 2 */}
                   <path
                     d="M27 45.5L30 48.5L35 42"
-                    stroke="#4F46E5"
+                    stroke="#633BF5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1187,13 +1187,13 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="19"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
+                    className="fill-[#C4ADFF] dark:fill-[#744DF8]/50"
                   />
 
                   {/* Row 3 */}
                   <path
                     d="M27 59L30 62L35 55.5"
-                    stroke="#4F46E5"
+                    stroke="#633BF5"
                     strokeWidth="2.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -1204,12 +1204,12 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     width="14"
                     height="4.4"
                     rx="2.2"
-                    className="fill-[#A5B4FC] dark:fill-indigo-500/50"
+                    className="fill-[#C4ADFF] dark:fill-[#744DF8]/50"
                   />
                 </g>
 
-                {/* Bottom-right circular vibrant indigo Plus badge */}
-                <circle cx="67" cy="67" r="14.5" fill="#4F46E5" />
+                {/* Bottom-right circular Discover purple Plus badge */}
+                <circle cx="67" cy="67" r="14.5" fill="#633BF5" />
                 <path
                   d="M67 60.5V73.5M60.5 67H73.5"
                   stroke="#FFFFFF"
@@ -1221,7 +1221,9 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
 
             <h3 className="text-[20px] sm:text-[21px] font-bold font-sans text-slate-900 dark:text-white leading-snug">
               Finish your{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">setup</span>{' '}
+              <span className="bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] dark:from-[#9D78FF] dark:to-[#C4ADFF] bg-clip-text text-transparent">
+                setup
+              </span>{' '}
               first
             </h3>
 
@@ -1233,7 +1235,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
               <button
                 type="button"
                 onClick={onNavigateToHome}
-                className="mt-5.5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-sans text-[13px] font-bold shadow-[0_8px_20px_-6px_rgba(79,70,229,0.42)] active:scale-[0.97] transition-all cursor-pointer"
+                className="mt-5.5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] text-white font-sans text-[13px] font-bold shadow-[0_8px_20px_rgba(91,60,245,0.28)] active:scale-[0.97] transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
                 <span>{hasPrompted ? 'Join Servers' : 'Go to Prompts'}</span>
@@ -1369,7 +1371,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
 
                         {/* Author tag: "You" or Follow button */}
                         {isMyPost ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F2FF] text-[#633BF5] dark:bg-[#210F63]/70 dark:text-[#C4ADFF] border border-[#DDD0FF] dark:border-[#4724C7]">
                             Author (You)
                           </span>
                         ) : (
@@ -1517,7 +1519,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => toggleExpandContent(post.id)}
-                        className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-md text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition-colors cursor-pointer select-none"
+                        className="inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-md text-xs font-bold text-[#633BF5] dark:text-[#9D78FF] hover:text-[#552EE8] dark:hover:text-[#C4ADFF] hover:bg-[#F5F2FF] dark:hover:bg-[#210F63]/60 transition-colors cursor-pointer select-none"
                       >
                         <span>See More</span>
                         <ChevronDown className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1558,7 +1560,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                           e.stopPropagation();
                           setActiveHashtag(t);
                         }}
-                        className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:underline cursor-pointer transition-colors"
+                        className="text-xs font-semibold text-[#633BF5] dark:text-[#9D78FF] hover:text-[#552EE8] dark:hover:text-[#C4ADFF] hover:underline cursor-pointer transition-colors"
                       >
                         #{t}
                       </button>
@@ -1784,7 +1786,7 @@ export const SocialFeedScreen: React.FC<SocialFeedScreenProps> = ({
                     onClick={() => setCommentsModalPost(post)}
                     className="flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
-                    <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                    <MessageSquare className="w-4 h-4 text-[#633BF5] dark:text-[#9D78FF]" />
                     <span>Comment</span>
                   </button>
 

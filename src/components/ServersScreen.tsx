@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Crown,
   Calendar,
+  Sparkles,
 } from 'lucide-react';
 import { Community, DirectChat, UserPlan, ServerMember, User } from '../types';
 import { CroniumLogo } from './CroniumLogo';
@@ -102,7 +103,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPremiumModal(true)}
-                  className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-[12.5px] font-bold shadow-xs transition-transform active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
+                  className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#9810FA] to-[#4F39F6] hover:from-[#8200DB] hover:to-[#432DD7] text-white text-[12.5px] font-bold shadow-xs transition-transform active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
                   title="Unlock more servers"
                 >
                   <Crown className="w-3.5 h-3.5 shrink-0" />
@@ -118,23 +119,26 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
               <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900 flex items-center justify-center mx-auto text-indigo-600 dark:text-indigo-400">
                 <Users className="w-6 h-6" />
               </div>
-              <div className="space-y-1">
-                <h3 className="text-[15.5px] sm:text-base font-bold text-slate-900 dark:text-white">
+              <div className="space-y-1.5 pt-0.5">
+                <h3 className="text-[17px] sm:text-[18px] font-bold tracking-tight text-slate-900 dark:text-white font-display">
                   No joined servers yet
                 </h3>
-                <p className="text-[12.5px] sm:text-[13px] text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
-                  Submit your prompts on Home to discover your 5 most relevant servers and join communities.
+                <p className="text-[13px] sm:text-[13.5px] text-slate-500 dark:text-slate-400 max-w-[265px] mx-auto leading-[1.5]">
+                  Submit your interests and let Cronium find the best communities for you.
                 </p>
               </div>
               {onNavigateToHome && (
-                <button
-                  type="button"
-                  onClick={onNavigateToHome}
-                  className="px-4.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[12.5px] sm:text-[13px] flex items-center justify-center gap-1.5 mx-auto shadow-sm transition-all cursor-pointer"
-                >
-                  <span>Explore Servers on Home</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="pt-1.5">
+                  <button
+                    type="button"
+                    onClick={onNavigateToHome}
+                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] text-white font-semibold text-[13.5px] flex items-center justify-center gap-2.5 mx-auto shadow-[0_8px_20px_rgba(91,60,245,0.28)] transition-all active:scale-[0.98] cursor-pointer"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0" />
+                    <span>Discover Servers for You</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -172,7 +176,7 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
 
                     {/* Right: Clean Chevron Arrow */}
                     <div className="shrink-0 flex items-center">
-                      <ChevronRight className="w-5 h-5 text-[#4338CA] dark:text-indigo-400 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
+                      <ChevronRight className="w-5 h-5 text-[#633BF5] dark:text-indigo-400 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
                     </div>
                   </div>
 
@@ -195,19 +199,21 @@ export const ServersScreen: React.FC<ServersScreenProps> = ({
         </div>
 
         {/* Direct Messages Section - Only joined servers and messages display */}
-        <div className="space-y-3 text-left pt-2 border-t border-slate-200/60 dark:border-slate-800/60">
+        <div className="space-y-3 text-left pt-1">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2 text-slate-900 dark:text-white">
-              <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <h2 className="text-[15px] font-bold font-display">Direct Messages</h2>
+              <MessageSquare className="w-[18px] h-[18px] text-[#633BF5] dark:text-indigo-400 stroke-[2.1]" />
+              <h2 className="text-[15.5px] font-bold tracking-tight font-display">
+                Direct Messages
+              </h2>
             </div>
           </div>
 
           {directChats.length === 0 ? (
-            <div className="p-4.5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2 shadow-2xs">
+            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2.5 shadow-2xs">
               <MessageSquare className="w-6 h-6 text-slate-300 dark:text-slate-600 mx-auto" />
-              <p className="text-[12.5px] sm:text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                No active direct messages yet. Connect with members inside servers to start chats.
+              <p className="text-[13px] sm:text-[13.5px] text-slate-500 dark:text-slate-400 leading-[1.55] max-w-[295px] mx-auto">
+                No active direct messages. Connect with members and start a chat!
               </p>
             </div>
           ) : (

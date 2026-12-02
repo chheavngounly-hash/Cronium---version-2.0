@@ -227,7 +227,7 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
               </h3>
               <span
                 title="Verified Cronium Pass"
-                className="w-[20px] h-[20px] rounded-full inline-flex items-center justify-center shrink-0 text-white bg-[#6D28D9]"
+                className="w-[20px] h-[20px] rounded-full inline-flex items-center justify-center shrink-0 text-white bg-[#633BF5]"
               >
                 <Check className="w-3 h-3 stroke-[3]" />
               </span>
@@ -327,7 +327,7 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
             </svg>
 
             {/* Centered Soft Lavender Cronium Emblem */}
-            <div className="absolute w-10 h-10 rounded-xl bg-[#F3EFFF] border-[3px] border-white flex items-center justify-center shadow-2xs">
+            <div className="absolute w-10 h-10 rounded-xl bg-[#F5F2FF] border-[3px] border-white flex items-center justify-center shadow-2xs">
               <svg
                 width="17"
                 height="17"
@@ -338,7 +338,7 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
               >
                 <path
                   d="M4.5 5.2L19.8 11.1L12.9 13.4L10.6 20.3L4.5 5.2Z"
-                  fill="#6D28D9"
+                  fill="#633BF5"
                 />
               </svg>
             </div>
@@ -350,7 +350,7 @@ export const ProfileQrModal: React.FC<ProfileQrModalProps> = ({
           <button
             type="button"
             onClick={handleSharePass}
-            className="py-3.5 px-4 rounded-full bg-gradient-to-r from-[#6D28D9] to-[#7C3AED] hover:from-[#5B21B6] hover:to-[#6D28D9] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(124,58,237,0.28)] transition-all cursor-pointer active:scale-[0.98]"
+            className="py-3.5 px-4 rounded-full bg-gradient-to-r from-[#5B3CF5] to-[#6B3BF6] hover:from-[#4F32E6] hover:to-[#5C2DE8] text-white text-[13.5px] font-semibold flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(99,59,245,0.28)] transition-all cursor-pointer active:scale-[0.98]"
           >
             {copiedTarget === 'share' ? (
               <>

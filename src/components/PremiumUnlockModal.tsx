@@ -93,7 +93,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
     <div className={`fixed inset-0 ${zIndexClassName} bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200`}>
       <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/90 dark:border-slate-800 relative overflow-hidden max-h-[90vh] flex flex-col transition-all duration-300">
         {/* Subtle decorative glow */}
-        <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-80 bg-gradient-to-b from-indigo-500/20 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-80 bg-gradient-to-b from-[#615FFF]/20 via-[#AD46FF]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
         {/* State 1: Active Subscription Overview */}
         {unlockedPlan ? (
@@ -107,7 +107,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
 
             {/* Header Badge */}
             <div className="text-center">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-500 via-indigo-600 to-amber-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-purple-500/25 mb-3">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#AD46FF] via-[#4F39F6] to-amber-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-[#AD46FF]/25 mb-3">
                 <Crown className="w-7 h-7" />
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold mb-1.5">
@@ -118,7 +118,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                 {PLAN_CONFIGS[unlockedPlan].price}
               </h2>
               <div className="flex items-center justify-center gap-2 mt-1">
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EEF2FF] dark:bg-[#1E1A4D] text-[#432DD7] dark:text-[#A3B3FF] border border-[#C6D2FF] dark:border-[#372AAC]">
                   {PLAN_CONFIGS[unlockedPlan].tagline}
                 </span>
                 {unlockedPlan === 'plus' && (
@@ -172,10 +172,10 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
 
             {/* Boost impressions and know who views your profile (Plus & Pro) */}
             {(unlockedPlan === 'plus' || unlockedPlan === 'pro') && (
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-indigo-100 dark:border-indigo-900/40 space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-[#E0E7FF] dark:border-[#312C85]/40 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-[#4F39F6] text-white flex items-center justify-center">
                       <Eye className="w-4 h-4" />
                     </div>
                     <div>
@@ -187,7 +187,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                       </span>
                     </div>
                   </div>
-                  <span className="text-xs font-black text-indigo-600 dark:text-indigo-400">
+                  <span className="text-xs font-black text-[#4F39F6] dark:text-[#7C86FF]">
                     4,820 Impressions
                   </span>
                 </div>
@@ -207,7 +207,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                         key={i}
                         className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shrink-0"
                       >
-                        <div className="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-[10px] flex items-center justify-center">
+                        <div className="w-5 h-5 rounded-full bg-[#E0E7FF] dark:bg-[#1E1A4D] text-[#432DD7] dark:text-[#A3B3FF] font-bold text-[10px] flex items-center justify-center">
                           {visitor.name[0]}
                         </div>
                         <div className="text-[11px]">
@@ -223,17 +223,17 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
 
             {/* AI-driven Job application (Pro Feature) */}
             {unlockedPlan === 'pro' && (
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-purple-50/90 to-indigo-50/90 dark:from-purple-950/40 dark:to-indigo-950/40 border border-purple-200/80 dark:border-purple-800/70 space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FAF5FF]/90 to-[#EEF2FF]/90 dark:from-[#3C0366]/40 dark:to-[#1E1A4D]/40 border border-[#E9D4FF]/80 dark:border-[#6E11B0]/70 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-purple-600 text-white flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-[#9810FA] text-white flex items-center justify-center">
                       <Briefcase className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                         AI-driven Job application
                       </h4>
-                      <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
+                      <span className="text-[10px] text-[#9810FA] dark:text-[#C27AFF] font-semibold">
                         Custom AI Pitches for Verified Tech Opportunities
                       </span>
                     </div>
@@ -243,7 +243,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                       if (!generatedJobPitch) handleGenerateJobPitch('ai_architect');
                       setShowJobModal(true);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-[#9810FA] hover:bg-[#8200DB] text-white text-[11px] font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1"
                   >
                     <span>Generate Pitch</span>
                     <Wand2 className="w-3 h-3" />
@@ -257,14 +257,14 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+                    <div className="w-7 h-7 rounded-lg bg-[#4F39F6] text-white flex items-center justify-center">
                       <Wand2 className="w-4 h-4" />
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-slate-900 dark:text-white">
                         AI-powered profile and post editing
                       </h4>
-                      <span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold">
+                      <span className="text-[10px] text-[#4F39F6] dark:text-[#7C86FF] font-semibold">
                         Synthesizes GitHub, LinkedIn & Credentials
                       </span>
                     </div>
@@ -272,17 +272,17 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                   <button
                     onClick={handleRegenerateAi}
                     disabled={isRegeneratingAi}
-                    className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-[#4F39F6] dark:text-[#7C86FF] hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
                     title="Regenerate Bio with AI"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isRegeneratingAi ? 'animate-spin' : ''}`} />
                   </button>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-indigo-100 dark:border-indigo-900/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
+                <div className="p-3 rounded-xl bg-white/90 dark:bg-slate-800/90 border border-[#E0E7FF] dark:border-[#312C85]/60 text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-sans">
                   {isRegeneratingAi ? (
                     <div className="py-2 text-center text-slate-400 flex items-center justify-center gap-2">
-                      <Wand2 className="w-3.5 h-3.5 animate-pulse text-indigo-500" />
+                      <Wand2 className="w-3.5 h-3.5 animate-pulse text-[#615FFF]" />
                       <span>Cronium AI is synthesizing your achievements...</span>
                     </div>
                   ) : (
@@ -306,7 +306,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                 onClick={() => {
                   handleSelectAndUnlock('pro');
                 }}
-                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-700 hover:to-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-purple-600/25 transition-transform active:scale-95 cursor-pointer mt-2"
+                className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-[#9810FA] via-[#4F39F6] to-[#8200DB] hover:from-[#8200DB] hover:to-[#432DD7] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg shadow-[#9810FA]/25 transition-transform active:scale-95 cursor-pointer mt-2"
               >
                 <Sparkles className="w-4 h-4 fill-white" />
                 <span>Upgrade to Cronium Pro — $0 first month, then $9.99 / month</span>
@@ -317,7 +317,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
             {/* Compare other plans link */}
             <button
               onClick={() => setUnlockedPlan(null)}
-              className="w-full py-1 text-center text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer block"
+              className="w-full py-1 text-center text-xs font-semibold text-[#4F39F6] dark:text-[#7C86FF] hover:underline cursor-pointer block"
             >
               Compare all subscription statements &amp; plans
             </button>
@@ -337,7 +337,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
             {/* Fixed Modal Header */}
             <div className="px-5 pt-5 pb-3.5 flex items-start justify-between gap-3 shrink-0 relative z-10 border-b border-slate-100 dark:border-slate-800/80">
               <div className="flex items-start gap-3 text-left min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-purple-500 via-indigo-600 to-amber-500 text-white flex items-center justify-center shadow-md shadow-purple-500/25 shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#AD46FF] via-[#4F39F6] to-amber-500 text-white flex items-center justify-center shadow-md shadow-[#AD46FF]/25 shrink-0">
                   <Crown className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -364,7 +364,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
               <div
                 className={`p-4 rounded-3xl transition-all ${
                   currentPlan === 'free'
-                    ? 'bg-slate-50 dark:bg-slate-800/80 border-2 border-indigo-400 dark:border-indigo-500 shadow-sm'
+                    ? 'bg-slate-50 dark:bg-slate-800/80 border-2 border-[#7C86FF] dark:border-[#615FFF] shadow-sm'
                     : 'bg-slate-50 dark:bg-slate-800/60 border border-slate-200/90 dark:border-slate-800'
                 }`}
               >
@@ -396,7 +396,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                   {currentPlan === 'free' ? (
                     <div
                       aria-disabled="true"
-                      className="w-full py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-indigo-400 dark:border-indigo-500 text-indigo-700 dark:text-indigo-300 shadow-2xs cursor-default select-none pointer-events-none"
+                      className="w-full py-2.5 px-4 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-[#7C86FF] dark:border-[#615FFF] text-[#432DD7] dark:text-[#A3B3FF] shadow-2xs cursor-default select-none pointer-events-none"
                     >
                       <span>Current Plan ✓</span>
                     </div>
@@ -416,32 +416,32 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
               <div
                 className={`p-4 rounded-3xl transition-all ${
                   currentPlan === 'plus'
-                    ? 'bg-indigo-50/80 dark:bg-indigo-950/50 border-2 border-indigo-500 dark:border-indigo-400 shadow-md'
-                    : 'bg-indigo-50/70 dark:bg-indigo-950/40 border-2 border-indigo-300 dark:border-indigo-700 shadow-sm'
+                    ? 'bg-[#EEF2FF]/80 dark:bg-[#1E1A4D]/50 border-2 border-[#615FFF] dark:border-[#7C86FF] shadow-md'
+                    : 'bg-[#EEF2FF]/70 dark:bg-[#1E1A4D]/40 border-2 border-[#A3B3FF] dark:border-[#432DD7] shadow-sm'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base font-extrabold text-indigo-950 dark:text-white font-display">
+                      <h3 className="text-base font-extrabold text-[#1E1A4D] dark:text-white font-display">
                         {PLAN_CONFIGS.plus.name}
                       </h3>
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white uppercase tracking-wider shadow-2xs">
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#4F39F6] text-white uppercase tracking-wider shadow-2xs">
                         Popular
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 block mt-0.5">
+                    <span className="text-xs font-semibold text-[#432DD7] dark:text-[#A3B3FF] block mt-0.5">
                       {PLAN_CONFIGS.plus.tagline}
                     </span>
                   </div>
                   <div className="text-right shrink-0 whitespace-nowrap leading-tight">
                     <div className="flex items-baseline justify-end gap-1">
-                      <span className="text-lg font-black text-indigo-950 dark:text-white">$0</span>
+                      <span className="text-lg font-black text-[#1E1A4D] dark:text-white">$0</span>
                       <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         1st mo
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 block mt-0.5">
+                    <span className="text-[11px] font-semibold text-[#432DD7] dark:text-[#A3B3FF] block mt-0.5">
                       then $4.99 / month
                     </span>
                   </div>
@@ -450,7 +450,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                 <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200 mt-3.5">
                   {PLAN_CONFIGS.plus.statements.map((statement, idx) => (
                     <li key={idx} className="flex items-start gap-2 font-medium leading-snug">
-                      <Check className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 mt-0.5 shrink-0 stroke-[2.5]" />
+                      <Check className="w-3.5 h-3.5 text-[#4F39F6] dark:text-[#7C86FF] mt-0.5 shrink-0 stroke-[2.5]" />
                       <span className="flex items-center gap-1.5 flex-wrap">
                         <span>{statement}</span>
                         {statement.toLowerCase().includes('green badge') && (
@@ -465,7 +465,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                   {currentPlan === 'plus' ? (
                     <div
                       aria-disabled="true"
-                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-indigo-500 text-indigo-700 dark:text-indigo-300 shadow-2xs cursor-default select-none pointer-events-none"
+                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-[#615FFF] text-[#432DD7] dark:text-[#A3B3FF] shadow-2xs cursor-default select-none pointer-events-none"
                     >
                       <span>Current Plan ✓</span>
                     </div>
@@ -473,7 +473,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectAndUnlock('plus')}
-                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20"
+                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] bg-[#4F39F6] hover:bg-[#432DD7] text-white shadow-md shadow-[#4F39F6]/20"
                     >
                       <span>Switch to Cronium Plus</span>
                     </button>
@@ -485,33 +485,33 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
               <div
                 className={`p-4 rounded-3xl transition-all ${
                   currentPlan === 'pro'
-                    ? 'bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-950/50 dark:to-indigo-950/50 border-2 border-purple-500 dark:border-purple-400 shadow-md'
-                    : 'bg-gradient-to-br from-purple-50/90 to-indigo-50/90 dark:from-purple-950/40 dark:to-indigo-950/40 border-2 border-purple-400 dark:border-purple-600 shadow-sm'
+                    ? 'bg-gradient-to-br from-[#FAF5FF] to-[#EEF2FF] dark:from-[#3C0366]/50 dark:to-[#1E1A4D]/50 border-2 border-[#AD46FF] dark:border-[#C27AFF] shadow-md'
+                    : 'bg-gradient-to-br from-[#FAF5FF]/90 to-[#EEF2FF]/90 dark:from-[#3C0366]/40 dark:to-[#1E1A4D]/40 border-2 border-[#C27AFF] dark:border-[#9810FA] shadow-sm'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base font-extrabold text-purple-950 dark:text-white font-display flex items-center gap-1">
+                      <h3 className="text-base font-extrabold text-[#3C0366] dark:text-white font-display flex items-center gap-1">
                         <span>{PLAN_CONFIGS.pro.name}</span>
-                        <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-600" />
+                        <Sparkles className="w-3.5 h-3.5 text-[#9810FA] fill-[#9810FA]" />
                       </h3>
-                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white uppercase tracking-wider shadow-2xs">
+                      <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#9810FA] to-[#4F39F6] text-white uppercase tracking-wider shadow-2xs">
                         Best Value
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-purple-700 dark:text-purple-300 block mt-0.5">
+                    <span className="text-xs font-semibold text-[#8200DB] dark:text-[#DAB2FF] block mt-0.5">
                       {PLAN_CONFIGS.pro.tagline}
                     </span>
                   </div>
                   <div className="text-right shrink-0 whitespace-nowrap leading-tight">
                     <div className="flex items-baseline justify-end gap-1">
-                      <span className="text-lg font-black text-purple-950 dark:text-white">$0</span>
+                      <span className="text-lg font-black text-[#3C0366] dark:text-white">$0</span>
                       <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         1st mo
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 block mt-0.5">
+                    <span className="text-[11px] font-semibold text-[#8200DB] dark:text-[#DAB2FF] block mt-0.5">
                       then $9.99 / month
                     </span>
                   </div>
@@ -520,11 +520,11 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                 <ul className="space-y-2 text-xs text-slate-800 dark:text-slate-200 mt-3.5">
                   {PLAN_CONFIGS.pro.statements.map((statement, idx) => (
                     <li key={idx} className="flex items-start gap-2 font-medium leading-snug">
-                      <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 mt-0.5 shrink-0 stroke-[2.5]" />
+                      <Check className="w-3.5 h-3.5 text-[#9810FA] dark:text-[#C27AFF] mt-0.5 shrink-0 stroke-[2.5]" />
                       <span className="flex items-center gap-1.5 flex-wrap">
                         <span>{statement}</span>
                         {statement.toLowerCase().includes('job application') && (
-                          <Briefcase className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                          <Briefcase className="w-3.5 h-3.5 text-[#9810FA] dark:text-[#C27AFF] shrink-0" />
                         )}
                         {statement.toLowerCase().includes('gold badge') && (
                           <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400 fill-amber-100 dark:fill-amber-950/60 shrink-0" />
@@ -538,7 +538,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                   {currentPlan === 'pro' ? (
                     <div
                       aria-disabled="true"
-                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-purple-500 text-purple-700 dark:text-purple-300 shadow-2xs cursor-default select-none pointer-events-none"
+                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 border-2 border-[#AD46FF] text-[#8200DB] dark:text-[#DAB2FF] shadow-2xs cursor-default select-none pointer-events-none"
                     >
                       <span>Current Plan ✓</span>
                     </div>
@@ -546,7 +546,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleSelectAndUnlock('pro')}
-                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-700 hover:to-indigo-700 text-white shadow-md shadow-purple-600/25"
+                      className="w-full py-2.5 px-4 rounded-full font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] bg-gradient-to-r from-[#9810FA] via-[#4F39F6] to-[#8200DB] hover:from-[#8200DB] hover:to-[#432DD7] text-white shadow-md shadow-[#9810FA]/25"
                     >
                       <span>Switch to Cronium Pro</span>
                     </button>
@@ -564,14 +564,14 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
           <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 text-left space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#9810FA] text-white flex items-center justify-center">
                   <Briefcase className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">
                     AI-driven Job application
                   </h3>
-                  <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
+                  <span className="text-[10px] text-[#9810FA] dark:text-[#C27AFF] font-semibold">
                     Cronium Pro Verified Pitch Generator
                   </span>
                 </div>
@@ -599,7 +599,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                     onClick={() => handleGenerateJobPitch(tab.id as 'ai_architect' | 'distributed_lead' | 'crypto_engineer')}
                     className={`p-2 rounded-xl border text-center transition-all cursor-pointer ${
                       selectedJobRole === tab.id
-                        ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                        ? 'bg-[#9810FA] text-white border-[#9810FA] shadow-xs'
                         : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
                     }`}
                   >
@@ -612,7 +612,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 leading-relaxed font-sans min-h-[110px] flex items-center">
               {isGeneratingJob ? (
                 <div className="flex items-center justify-center gap-2 w-full text-slate-400">
-                  <Wand2 className="w-4 h-4 animate-spin text-purple-600" />
+                  <Wand2 className="w-4 h-4 animate-spin text-[#9810FA]" />
                   <span>Synthesizing application pitch with verified credentials...</span>
                 </div>
               ) : (
@@ -626,7 +626,7 @@ export const PremiumUnlockModal: React.FC<PremiumUnlockModalProps> = ({
                   navigator.clipboard.writeText(generatedJobPitch);
                   setShowJobModal(false);
                 }}
-                className="flex-1 py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-[#9810FA] hover:bg-[#8200DB] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Copy Application Pitch</span>

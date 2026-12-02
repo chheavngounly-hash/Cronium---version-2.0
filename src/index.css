@@ -4,6 +4,43 @@
   --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-hero: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Unified platform brand purple anchored to "Discover Servers for You" (#5B3CF5 -> #6B3BF6, core #633BF5) */
+  --color-indigo-50: #f5f2ff;
+  --color-indigo-100: #ece5ff;
+  --color-indigo-200: #ddd0ff;
+  --color-indigo-300: #c4adff;
+  --color-indigo-400: #9d78ff;
+  --color-indigo-500: #744df8;
+  --color-indigo-600: #633bf5;
+  --color-indigo-700: #552ee8;
+  --color-indigo-800: #4724c7;
+  --color-indigo-900: #3a1e9e;
+  --color-indigo-950: #210f63;
+
+  --color-violet-50: #f5f2ff;
+  --color-violet-100: #ece5ff;
+  --color-violet-200: #ddd0ff;
+  --color-violet-300: #c4adff;
+  --color-violet-400: #9d78ff;
+  --color-violet-500: #744df8;
+  --color-violet-600: #633bf5;
+  --color-violet-700: #552ee8;
+  --color-violet-800: #4724c7;
+  --color-violet-900: #3a1e9e;
+  --color-violet-950: #210f63;
+
+  --color-purple-50: #f5f2ff;
+  --color-purple-100: #ece5ff;
+  --color-purple-200: #ddd0ff;
+  --color-purple-300: #c4adff;
+  --color-purple-400: #9d78ff;
+  --color-purple-500: #744df8;
+  --color-purple-600: #633bf5;
+  --color-purple-700: #552ee8;
+  --color-purple-800: #4724c7;
+  --color-purple-900: #3a1e9e;
+  --color-purple-950: #210f63;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));

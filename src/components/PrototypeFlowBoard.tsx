@@ -169,7 +169,7 @@ function buildExportableFlowSvg(): string {
     const { path, labelX, labelY } = getEdgePath(from, to, idx);
     return `
     <g>
-      <path d="${path}" fill="none" stroke="#6C3BF5" stroke-opacity="0.55" stroke-width="1.6" marker-end="url(#arrow-violet)" />
+      <path d="${path}" fill="none" stroke="#633BF5" stroke-opacity="0.55" stroke-width="1.6" marker-end="url(#arrow-violet)" />
       <rect x="${labelX - 52}" y="${labelY - 9}" width="104" height="18" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
       <text x="${labelX}" y="${labelY + 3}" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="8.5" font-weight="600" fill="#334155">${escapeXml(edge.trigger.slice(0, 22))}</text>
     </g>`;
@@ -177,7 +177,7 @@ function buildExportableFlowSvg(): string {
 
   const cardsSvg = PROTOTYPE_SCREENS.map((screen) => {
     const lane = FLOW_LANES.find((l) => l.id === screen.flow);
-    const accent = lane?.accentHex ?? '#6C3BF5';
+    const accent = lane?.accentHex ?? '#633BF5';
     return `
     <g transform="translate(${screen.x}, ${screen.y})">
       <text x="2" y="-10" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${accent}">${escapeXml(screen.code)}</text>
@@ -202,7 +202,7 @@ function buildExportableFlowSvg(): string {
 <svg xmlns="http://www.w3.org/2000/svg" width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}" viewBox="0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}">
   <defs>
     <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6C3BF5" />
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#633BF5" />
     </marker>
   </defs>
   <rect width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}" fill="#F8FAFC" />
@@ -225,7 +225,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
           <div className="p-2.5 flex flex-col gap-2 h-full bg-[#F7F9FC] dark:bg-slate-950">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1">
-                <span className="w-3.5 h-3.5 rounded bg-[#6C3BF5]" />
+                <span className="w-3.5 h-3.5 rounded bg-[#633BF5]" />
                 <span className="text-[8px] font-bold text-slate-800 dark:text-slate-100">Cronium</span>
               </div>
               <span className="text-[7px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -237,12 +237,12 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 AI COMMUNITY MATCHMAKER
               </div>
               <div className="text-[11px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight mt-0.5">
-                Welcome <span className="text-[#6C3BF5]">jennies</span>, to Cronium
+                Welcome <span className="text-[#633BF5]">jennies</span>, to Cronium
               </div>
             </div>
             {/* Curved Step Progress */}
             <div className="flex items-center justify-between px-2 py-1">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#6C3BF5] text-white text-[7px] flex items-center justify-center font-bold">1</span>
+              <span className="w-3.5 h-3.5 rounded-full bg-[#633BF5] text-white text-[7px] flex items-center justify-center font-bold">1</span>
               <span className="flex-1 h-0.5 bg-indigo-200 dark:bg-indigo-900 mx-1" />
               <span className="w-3.5 h-3.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-500 text-[7px] flex items-center justify-center font-bold">2</span>
               <span className="flex-1 h-0.5 bg-slate-200 dark:bg-slate-800 mx-1" />
@@ -261,7 +261,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                   <span className="text-[6.5px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">DeepTech</span>
                 </div>
               </div>
-              <div className="h-5 rounded-lg bg-gradient-to-r from-[#6C3BF5] to-[#0EA5E9] text-white text-[7.5px] font-bold flex items-center justify-center">
+              <div className="h-5 rounded-lg bg-gradient-to-r from-[#633BF5] to-[#0EA5E9] text-white text-[7.5px] font-bold flex items-center justify-center">
                 Continue to Step 2
               </div>
             </div>
@@ -280,7 +280,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 AI COMMUNITY MATCHMAKER
               </div>
               <div className="text-[11px] font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">
-                Welcome <span className="text-[#6C3BF5]">jennies</span>, to Cronium
+                Welcome <span className="text-[#633BF5]">jennies</span>, to Cronium
               </div>
             </div>
             {/* 3-Stage Segmented Pill */}
@@ -300,7 +300,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                   Refine interests, hobbies, or active goal...
                 </div>
               </div>
-              <div className="h-5 rounded-lg bg-[#6C3BF5] text-white text-[7px] font-bold flex items-center justify-center gap-1">
+              <div className="h-5 rounded-lg bg-[#633BF5] text-white text-[7px] font-bold flex items-center justify-center gap-1">
                 <Sparkles className="w-2.5 h-2.5" /> Match Communities (3/3)
               </div>
             </div>
@@ -328,7 +328,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[6.5px] text-slate-500">{item.members} verified</span>
-                  <span className="text-[6.5px] font-bold px-2 py-0.5 rounded-full bg-[#6C3BF5] text-white">Join</span>
+                  <span className="text-[6.5px] font-bold px-2 py-0.5 rounded-full bg-[#633BF5] text-white">Join</span>
                 </div>
               </div>
             ))}
@@ -343,7 +343,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <span className="text-[7px] font-mono text-indigo-600 dark:text-indigo-400">0 / 2 Free</span>
             </div>
             <div className="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div className="w-1/2 h-full bg-[#6C3BF5] rounded-full" />
+              <div className="w-1/2 h-full bg-[#633BF5] rounded-full" />
             </div>
             <div className="space-y-1.5 flex-1">
               {['Verify work email (+1 Slot)', 'Post first showcase (+1 Slot)', 'Invite 2 peers (+1 Slot)'].map((q) => (
@@ -385,7 +385,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                   </span>
                   <span className="text-[7.5px] font-bold text-slate-800 dark:text-slate-100">{s}</span>
                 </div>
-                <span className="text-[6.5px] font-mono font-bold text-[#6C3BF5]">{idx === 0 ? '4' : '1'}</span>
+                <span className="text-[6.5px] font-mono font-bold text-[#633BF5]">{idx === 0 ? '4' : '1'}</span>
               </div>
             ))}
             <div className="text-[6.5px] font-bold uppercase text-slate-400 mt-1">Direct Messages</div>
@@ -421,13 +421,13 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                   🔥 1 (max 1/user)
                 </span>
               </div>
-              <div className="bg-[#6C3BF5] text-white rounded-lg p-1.5 ml-6">
+              <div className="bg-[#633BF5] text-white rounded-lg p-1.5 ml-6">
                 <div className="text-[6.5px]">Reviewing the latency chart now!</div>
               </div>
             </div>
             <div className="h-5 rounded-full bg-slate-100 dark:bg-slate-800 px-2 flex items-center justify-between text-[6.5px] text-slate-400">
               <span>Message #general...</span>
-              <Send className="w-2.5 h-2.5 text-[#6C3BF5]" />
+              <Send className="w-2.5 h-2.5 text-[#633BF5]" />
             </div>
           </div>
         );
@@ -468,7 +468,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <div className="h-10 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 text-[6.5px] text-slate-400">
                 Write an encrypted direct message...
               </div>
-              <div className="h-5 rounded-lg bg-[#6C3BF5] text-white text-[7px] font-bold flex items-center justify-center">
+              <div className="h-5 rounded-lg bg-[#633BF5] text-white text-[7px] font-bold flex items-center justify-center">
                 Send Direct Message
               </div>
             </div>
@@ -492,7 +492,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <div className="bg-slate-100 dark:bg-slate-800 rounded-lg p-1.5 mr-6 text-[6.5px] text-slate-700 dark:text-slate-200">
                 Let’s sync after the Stanford AI keynote.
               </div>
-              <div className="bg-[#6C3BF5] text-white rounded-lg p-1.5 ml-6 text-[6.5px]">
+              <div className="bg-[#633BF5] text-white rounded-lg p-1.5 ml-6 text-[6.5px]">
                 Sounds great — sending calendar invite!
               </div>
             </div>
@@ -532,7 +532,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 <span className="text-[6.5px] font-semibold px-1.5 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center gap-0.5">
                   <Calendar className="w-2 h-2" /> Events
                 </span>
-                <span className="w-4 h-4 rounded-full bg-[#6C3BF5] text-white flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-[#633BF5] text-white flex items-center justify-center">
                   <Plus className="w-2.5 h-2.5" />
                 </span>
               </div>
@@ -546,8 +546,8 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 </div>
               </div>
               <div className="text-[6.5px] text-slate-600 dark:text-slate-300 leading-snug">
-                New open-weights release with <span className="text-[#6C3BF5] font-semibold">#a16z</span> and{' '}
-                <span className="text-[#6C3BF5] font-semibold">#VentureCapital</span>
+                New open-weights release with <span className="text-[#633BF5] font-semibold">#a16z</span> and{' '}
+                <span className="text-[#633BF5] font-semibold">#VentureCapital</span>
               </div>
               <div className="h-14 rounded-lg bg-gradient-to-br from-slate-800 to-indigo-900 flex items-center justify-center text-[6.5px] text-indigo-200 font-medium">
                 Distinct Media Preview
@@ -566,10 +566,10 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
           <div className="p-2.5 flex flex-col gap-2 h-full bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <span className="text-[8px] font-bold text-slate-900 dark:text-white">Create Post</span>
-              <span className="text-[6.5px] font-bold px-2 py-0.5 rounded-full bg-[#6C3BF5] text-white">Publish</span>
+              <span className="text-[6.5px] font-bold px-2 py-0.5 rounded-full bg-[#633BF5] text-white">Publish</span>
             </div>
             <div className="flex-1 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2 text-[7px] text-slate-500">
-              Share research updates, attach video or image, tag <span className="text-[#6C3BF5]">#YCombinator</span>...
+              Share research updates, attach video or image, tag <span className="text-[#633BF5]">#YCombinator</span>...
             </div>
             <div className="flex items-center justify-between text-[6.5px] text-slate-500">
               <span>+ Image / Video</span>
@@ -617,14 +617,14 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               <div className="min-w-0">
                 <div className="text-[8.5px] font-extrabold text-slate-900 dark:text-white truncate flex items-center gap-1">
                   Andreessen Horowitz
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#6C3BF5] inline-block shrink-0" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#633BF5] inline-block shrink-0" />
                 </div>
                 <div className="text-[6px] text-slate-500">Venture Capital · Menlo Park</div>
               </div>
             </div>
             <div className="text-[6.5px] text-slate-500">142,800 followers · 48 updates</div>
             <div className="grid grid-cols-2 gap-1.5">
-              <div className="h-5 rounded-full bg-[#6C3BF5] text-white text-[7px] font-bold flex items-center justify-center">
+              <div className="h-5 rounded-full bg-[#633BF5] text-white text-[7px] font-bold flex items-center justify-center">
                 + Follow
               </div>
               <div className="h-5 rounded-full border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-[7px] font-semibold flex items-center justify-center">
@@ -641,7 +641,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
         return (
           <div className="p-2.5 flex flex-col gap-1.5 h-full bg-white dark:bg-slate-900">
             <div className="flex items-center gap-1 text-[8px] font-extrabold text-slate-900 dark:text-white">
-              <Hash className="w-2.5 h-2.5 text-[#6C3BF5]" /> VentureCapital
+              <Hash className="w-2.5 h-2.5 text-[#633BF5]" /> VentureCapital
             </div>
             <div className="text-[6.5px] font-bold uppercase text-slate-400">Relevant Pages</div>
             <div className="grid grid-cols-2 gap-1">
@@ -665,12 +665,12 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
           <div className="p-2.5 flex flex-col gap-1.5 h-full bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <span className="text-[8.5px] font-bold text-slate-900 dark:text-white">Community Events</span>
-              <Calendar className="w-3 h-3 text-[#6C3BF5]" />
+              <Calendar className="w-3 h-3 text-[#633BF5]" />
             </div>
             {['AI Systems Summit · Live', 'SF Robotics Demo Night', 'ZK Founder Roundtable'].map((ev) => (
               <div key={ev} className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <span className="text-[7px] font-semibold text-slate-800 dark:text-slate-100 truncate">{ev}</span>
-                <span className="text-[6px] font-bold text-[#6C3BF5]">RSVP</span>
+                <span className="text-[6px] font-bold text-[#633BF5]">RSVP</span>
               </div>
             ))}
           </div>
@@ -696,7 +696,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
             </div>
             <div className="px-2.5 mt-1 space-y-1">
               <div className="text-[8.5px] font-extrabold text-slate-900 dark:text-white">Jennies Vance</div>
-              <div className="text-[6px] font-semibold text-[#6C3BF5]">Head of AI Product & Systems</div>
+              <div className="text-[6px] font-semibold text-[#633BF5]">Head of AI Product & Systems</div>
               <div className="flex items-center gap-1 text-[5.5px] text-slate-500 whitespace-nowrap overflow-hidden">
                 <Briefcase className="w-2 h-2 shrink-0" />
                 <span>Cronium Infrastructure Core</span>
@@ -706,7 +706,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               </div>
               <div className="grid grid-cols-3 gap-1 pt-1 text-center">
                 <div className="p-1 rounded bg-slate-50 dark:bg-slate-800">
-                  <div className="text-[7px] font-bold text-[#6C3BF5]">1</div>
+                  <div className="text-[7px] font-bold text-[#633BF5]">1</div>
                   <div className="text-[5px] text-slate-400">COMMUNITIES</div>
                 </div>
                 <div className="p-1 rounded bg-slate-50 dark:bg-slate-800">
@@ -727,7 +727,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
           <div className="p-2.5 flex flex-col gap-1.5 h-full bg-white dark:bg-slate-900">
             <div className="flex items-center justify-between">
               <span className="text-[8px] font-bold text-slate-900 dark:text-white">Edit Profile & Links</span>
-              <span className="text-[6.5px] font-bold text-[#6C3BF5]">Save</span>
+              <span className="text-[6.5px] font-bold text-[#633BF5]">Save</span>
             </div>
             {['Display Name', 'Headline & Bio', 'LinkedIn & GitHub', 'Key Achievements'].map((f) => (
               <div key={f} className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-[6.5px] text-slate-600 dark:text-slate-300">
@@ -748,7 +748,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
             {['Anna San · Cerebras', 'Devon Park · Figure', 'Elena Rostova · AI Lab'].map((p) => (
               <div key={p} className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 flex items-center justify-between text-[6.5px]">
                 <span className="text-slate-800 dark:text-slate-100 truncate">{p}</span>
-                <span className="text-[#6C3BF5] font-semibold">Chat</span>
+                <span className="text-[#633BF5] font-semibold">Chat</span>
               </div>
             ))}
           </div>
@@ -769,12 +769,12 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
               </div>
               <div className="flex items-center gap-1">
                 <span className="text-[6px] font-semibold px-1.5 py-0.5 rounded-full border border-indigo-200 text-indigo-600">Follow</span>
-                <span className="text-[6px] font-semibold px-1.5 py-0.5 rounded-full bg-[#6C3BF5] text-white">Message</span>
+                <span className="text-[6px] font-semibold px-1.5 py-0.5 rounded-full bg-[#633BF5] text-white">Message</span>
               </div>
             </div>
             <div className="px-2.5 mt-1 space-y-1">
               <div className="text-[8.5px] font-extrabold text-slate-900 dark:text-white">Anna San</div>
-              <div className="text-[6px] font-semibold text-[#6C3BF5]">Lead Architect @ Cerebras</div>
+              <div className="text-[6px] font-semibold text-[#633BF5]">Lead Architect @ Cerebras</div>
               <div className="text-[5.5px] text-slate-500">Cerebras Systems Core • MIT CSAIL Alum</div>
               <div className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 mt-1 text-[6px] text-slate-500">
                 Identity & Credentials · Verified
@@ -828,7 +828,7 @@ const MiniScreenPreview: React.FC<{ screen: PrototypeScreenNode }> = ({ screen }
                 key={tab}
                 className={
                   active
-                    ? 'text-[#6C3BF5] font-bold capitalize'
+                    ? 'text-[#633BF5] font-bold capitalize'
                     : 'text-slate-400 dark:text-slate-500 capitalize'
                 }
               >
@@ -1047,7 +1047,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
       {/* Sidebar Header */}
       <div className="px-3.5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2">
-          <Layers className="w-4 h-4 text-[#6C3BF5]" />
+          <Layers className="w-4 h-4 text-[#633BF5]" />
           <span className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
             Flow Navigator
           </span>
@@ -1066,7 +1066,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search screens or TSX..."
-            className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#6C3BF5]"
+            className="w-full pl-8 pr-2.5 py-1.5 text-xs rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#633BF5]"
           />
         </div>
         <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">
@@ -1084,7 +1084,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
               onClick={() => setActiveFlowFilter(tab.id)}
               className={`py-1 rounded-md transition-colors tabular-nums ${
                 activeFlowFilter === tab.id
-                  ? 'bg-white dark:bg-slate-900 text-[#6C3BF5] dark:text-indigo-400 shadow-2xs'
+                  ? 'bg-white dark:bg-slate-900 text-[#633BF5] dark:text-indigo-400 shadow-2xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
@@ -1122,7 +1122,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                       <span
                         className={`text-[11px] font-mono font-bold tabular-nums shrink-0 mt-0.5 ${
                           isSelected
-                            ? 'text-[#6C3BF5] dark:text-indigo-400'
+                            ? 'text-[#633BF5] dark:text-indigo-400'
                             : 'text-slate-400 dark:text-slate-500'
                         }`}
                       >
@@ -1185,7 +1185,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
               <PanelLeft className="w-3.5 h-3.5" />
             </button>
             <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <GitBranch className="w-3.5 h-3.5 text-[#6C3BF5]" />
+              <GitBranch className="w-3.5 h-3.5 text-[#633BF5]" />
               <span className="font-bold text-slate-900 dark:text-white">All-Screen Prototype</span>
               <span className="hidden xl:inline text-slate-400">·</span>
               <span className="hidden xl:inline text-[11px] font-mono tabular-nums text-slate-500">
@@ -1271,7 +1271,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
 
             <button
               onClick={handleDownloadTokensJson}
-              className="px-2.5 py-1 rounded-md bg-[#6C3BF5] hover:bg-[#5B2DE0] text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-2.5 py-1 rounded-md bg-[#633BF5] hover:bg-[#552EE8] text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors"
               title="Download W3C / Figma Variables design-tokens.json"
             >
               {copiedId === 'tokens-download' ? (
@@ -1356,7 +1356,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                     markerHeight="6.5"
                     orient="auto-start-reverse"
                   >
-                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#6C3BF5" />
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#633BF5" />
                   </marker>
                   <marker
                     id="proto-arrow-muted"
@@ -1388,7 +1388,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                       <path
                         d={path}
                         fill="none"
-                        stroke={isConnected ? '#6C3BF5' : '#94A3B8'}
+                        stroke={isConnected ? '#633BF5' : '#94A3B8'}
                         strokeOpacity={isConnected ? 0.95 : 0.4}
                         strokeWidth={isConnected ? 2.2 : 1.35}
                         markerEnd={
@@ -1403,7 +1403,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                             width={132}
                             height={20}
                             rx={6}
-                            className="fill-white dark:fill-slate-900 stroke-[#6C3BF5]"
+                            className="fill-white dark:fill-slate-900 stroke-[#633BF5]"
                             strokeWidth={1}
                           />
                           <text
@@ -1453,14 +1453,14 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span
                         className="text-[11px] font-mono font-bold tabular-nums shrink-0"
-                        style={{ color: isSelected ? '#6C3BF5' : lane?.accentHex }}
+                        style={{ color: isSelected ? '#633BF5' : lane?.accentHex }}
                       >
                         {screen.code}
                       </span>
                       <span
                         className={`text-[11.5px] font-bold truncate ${
                           isSelected
-                            ? 'text-[#6C3BF5] dark:text-indigo-400'
+                            ? 'text-[#633BF5] dark:text-indigo-400'
                             : 'text-slate-800 dark:text-slate-200'
                         }`}
                       >
@@ -1477,7 +1477,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                     style={{ height: CARD_HEIGHT }}
                     className={`w-full rounded-[24px] overflow-hidden border transition-all bg-white dark:bg-slate-900 ${
                       isSelected
-                        ? 'border-[#6C3BF5] ring-2 ring-[#6C3BF5] ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-950 shadow-lg'
+                        ? 'border-[#633BF5] ring-2 ring-[#633BF5] ring-offset-2 ring-offset-slate-50 dark:ring-offset-slate-950 shadow-lg'
                         : isConnectedNeighbor
                           ? 'border-indigo-300 dark:border-indigo-700 shadow-sm'
                           : 'border-slate-200 dark:border-slate-800 group-hover:border-slate-400 dark:group-hover:border-slate-600 shadow-xs'
@@ -1505,7 +1505,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
             onClick={() => setInspectorTab('inspect')}
             className={`pb-2.5 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
               inspectorTab === 'inspect'
-                ? 'border-[#6C3BF5] text-slate-900 dark:text-white'
+                ? 'border-[#633BF5] text-slate-900 dark:text-white'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
@@ -1516,7 +1516,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
             onClick={() => setInspectorTab('tokens')}
             className={`pb-2.5 text-xs font-bold border-b-2 transition-colors flex items-center gap-1.5 ${
               inspectorTab === 'tokens'
-                ? 'border-[#6C3BF5] text-slate-900 dark:text-white'
+                ? 'border-[#633BF5] text-slate-900 dark:text-white'
                 : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
@@ -1531,7 +1531,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
             {/* Screen Header */}
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-mono font-bold tabular-nums text-[#6C3BF5] dark:text-indigo-400">
+                <span className="text-xs font-mono font-bold tabular-nums text-[#633BF5] dark:text-indigo-400">
                   {selectedScreen.code} · {KIND_LABEL[selectedScreen.kind]}
                 </span>
                 <button
@@ -1558,7 +1558,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
 
               <button
                 onClick={() => onOpenLiveScreen(selectedScreen.targetTab)}
-                className="w-full mt-1 py-2 px-3 rounded-lg bg-[#6C3BF5] hover:bg-[#5B2DE0] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full mt-1 py-2 px-3 rounded-lg bg-[#633BF5] hover:bg-[#552EE8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Open Live Screen ({selectedScreen.targetTab})
@@ -1616,13 +1616,13 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
                       <button
                         key={edge.id}
                         onClick={() => focusScreenOnCanvas(target)}
-                        className="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-[#6C3BF5] dark:hover:border-indigo-500 transition-colors"
+                        className="w-full text-left p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-[#633BF5] dark:hover:border-indigo-500 transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                             {edge.trigger}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 text-[#6C3BF5] shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 text-[#633BF5] shrink-0" />
                         </div>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center justify-between gap-1">
                           <span className="truncate">
@@ -1683,7 +1683,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
               <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
                 {selectedScreen.interactionNotes.map((note, idx) => (
                   <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                    <span className="text-[#6C3BF5] font-mono text-[11px] mt-0.5">•</span>
+                    <span className="text-[#633BF5] font-mono text-[11px] mt-0.5">•</span>
                     <span>{note}</span>
                   </li>
                 ))}
@@ -1717,7 +1717,7 @@ export const PrototypeFlowBoard: React.FC<PrototypeFlowBoardProps> = ({ onOpenLi
               </p>
               <button
                 onClick={handleDownloadTokensJson}
-                className="w-full py-2 px-3 rounded-lg bg-[#6C3BF5] hover:bg-[#5B2DE0] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full py-2 px-3 rounded-lg bg-[#633BF5] hover:bg-[#552EE8] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download design-tokens.json

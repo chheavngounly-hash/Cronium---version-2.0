@@ -51,7 +51,7 @@ export class AppErrorBoundary extends React.Component<
       return (
         <div className="min-h-screen w-full bg-[#F5F8FF] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex items-center justify-center p-5 font-sans">
           <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-200/90 dark:border-slate-800 text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#EEEBFE] dark:bg-indigo-950 text-[#5B35F8] dark:text-indigo-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#ECE5FF] dark:bg-indigo-950 text-[#633BF5] dark:text-indigo-400 flex items-center justify-center mx-auto">
               <RefreshCw className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
@@ -66,7 +66,7 @@ export class AppErrorBoundary extends React.Component<
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="w-full py-2.5 px-4 rounded-full bg-[#5B35F8] hover:bg-[#4B27E5] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-full bg-[#633BF5] hover:bg-[#552EE8] text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload Cronium</span>

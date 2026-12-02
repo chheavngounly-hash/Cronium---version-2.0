@@ -119,7 +119,7 @@ export const CommunitiesScreen: React.FC<CommunitiesScreenProps> = ({
 
                 {/* Right: Clean Action Chevron */}
                 <div className="shrink-0 flex items-center gap-2">
-                  <ChevronRight className="w-5 h-5 text-[#4338CA] dark:text-indigo-400 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
+                  <ChevronRight className="w-5 h-5 text-[#552EE8] dark:text-indigo-400 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
                 </div>
               </div>
 

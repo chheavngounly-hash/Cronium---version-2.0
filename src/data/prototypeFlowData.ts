@@ -71,7 +71,7 @@ export const FLOW_LANES: FlowLaneMeta[] = [
     title: 'Home & AI Matchmaker',
     subtitle: '3-step prompt onboarding, continuous loop gate, slots & prompt history',
     yStart: 64,
-    accentHex: '#6C3BF5',
+    accentHex: '#633BF5',
   },
   {
     id: 'servers',
@@ -79,7 +79,7 @@ export const FLOW_LANES: FlowLaneMeta[] = [
     title: 'Servers, Channels, Members & DMs',
     subtitle: 'Server hub, real-time channel chat, 18-member directory, quick DM & E2EE calls',
     yStart: 492,
-    accentHex: '#4F46E5',
+    accentHex: '#633BF5',
   },
   {
     id: 'feed',
@@ -815,8 +815,8 @@ export const PROTOTYPE_EDGES: PrototypeEdge[] = [
 
 export const DESIGN_TOKENS_PREVIEW = {
   colors: [
-    { name: 'brand.primary', hex: '#6C3BF5', usage: 'Primary CTA, verified brand badges' },
-    { name: 'brand.indigo', hex: '#4F46E5', usage: 'Active nav, links, secondary CTAs' },
+    { name: 'brand.primary', hex: '#633BF5', usage: 'Primary CTA, verified brand badges' },
+    { name: 'brand.indigo', hex: '#633BF5', usage: 'Active nav, links, secondary CTAs' },
     { name: 'brand.sky', hex: '#0EA5E9', usage: 'Hero gradient end' },
     { name: 'brand.ycOrange', hex: '#F26522', usage: 'Y Combinator brand tile' },
     { name: 'brand.a16zObsidian', hex: '#0F1117', usage: 'a16z brand tile' },

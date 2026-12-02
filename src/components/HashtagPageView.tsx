@@ -251,7 +251,7 @@ const BrandLogoBadge: React.FC<{ variant: BrandLogoVariant; size?: 'md' | 'lg' }
     default:
       return (
         <div
-          className={`${dim} bg-gradient-to-br from-[#6C3BF5] to-indigo-700 border border-violet-400/40 shadow-sm flex items-center justify-center shrink-0 select-none`}
+          className={`${dim} bg-gradient-to-br from-[#633BF5] to-indigo-700 border border-violet-400/40 shadow-sm flex items-center justify-center shrink-0 select-none`}
         >
           <span
             className={`font-extrabold text-white leading-none font-display ${
@@ -595,7 +595,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                 <>
                   {/* Broad Topic Header */}
                   <div className="flex items-center gap-3.5">
-                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/80 text-[#6C3BF5] dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/80 text-[#633BF5] dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-2xs">
                       <Hash className="w-7 h-7 stroke-[2.3]" />
                     </div>
 
@@ -628,7 +628,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                   className={`w-full py-2.5 px-4 rounded-full text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98] ${
                     isFollowingTag
                       ? 'bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700'
-                      : 'bg-[#6C3BF5] hover:bg-[#5B2DE0] text-white shadow-sm shadow-indigo-600/25'
+                      : 'bg-[#633BF5] hover:bg-[#552EE8] text-white shadow-sm shadow-indigo-600/25'
                   }`}
                 >
                   {isFollowingTag ? (
@@ -649,7 +649,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                   onClick={handleStartPostClick}
                   className="w-full py-2.5 px-4 rounded-full text-[13px] font-bold bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.98]"
                 >
-                  <PenSquare className="w-4 h-4 text-[#6C3BF5] dark:text-indigo-400 stroke-[2.2]" />
+                  <PenSquare className="w-4 h-4 text-[#633BF5] dark:text-indigo-400 stroke-[2.2]" />
                   <span>Start a post</span>
                 </button>
               </div>
@@ -682,7 +682,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                       <button
                         type="submit"
                         disabled={!inlinePostText.trim()}
-                        className="px-3.5 py-1.5 rounded-full bg-[#6C3BF5] hover:bg-[#5B2DE0] disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[#633BF5] hover:bg-[#552EE8] disabled:opacity-40 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Send className="w-3 h-3" />
                         <span>Post</span>
@@ -721,7 +721,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
             <div className="rounded-[24px] bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-2xs p-4 space-y-3 text-left">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5 text-[#6C3BF5] dark:text-indigo-400" />
+                  <Building2 className="w-3.5 h-3.5 text-[#633BF5] dark:text-indigo-400" />
                   <h3 className="text-xs font-bold text-slate-900 dark:text-white tracking-tight">
                     Relevant Pages
                   </h3>
@@ -764,7 +764,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                         {formatCompactCount(page.followers)} followers
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#6C3BF5] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#633BF5] group-hover:translate-x-0.5 transition-all shrink-0" />
                   </button>
                 ))}
               </div>
@@ -775,7 +775,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
               {matchedPosts.length} {matchedPosts.length === 1 ? 'post' : 'posts'} in{' '}
-              <span className="text-[#6C3BF5] dark:text-indigo-400">{pageTitle}</span>
+              <span className="text-[#633BF5] dark:text-indigo-400">{pageTitle}</span>
             </span>
 
             <div className="flex items-center p-0.5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-full shadow-2xs">
@@ -784,7 +784,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                 onClick={() => setSortBy('top')}
                 className={`px-2.5 py-1 rounded-full text-[11.5px] flex items-center gap-1 transition-all cursor-pointer ${
                   sortBy === 'top'
-                    ? 'bg-[#6C3BF5] text-white font-semibold shadow-2xs'
+                    ? 'bg-[#633BF5] text-white font-semibold shadow-2xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
                 }`}
               >
@@ -796,7 +796,7 @@ export const HashtagPageView: React.FC<HashtagPageViewProps> = ({
                 onClick={() => setSortBy('recent')}
                 className={`px-2.5 py-1 rounded-full text-[11.5px] flex items-center gap-1 transition-all cursor-pointer ${
                   sortBy === 'recent'
-                    ? 'bg-[#6C3BF5] text-white font-semibold shadow-2xs'
+                    ? 'bg-[#633BF5] text-white font-semibold shadow-2xs'
                     : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium'
                 }`}
               >
